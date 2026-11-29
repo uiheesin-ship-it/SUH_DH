@@ -58,6 +58,8 @@ table.screen th { position: sticky; top: 0; background: var(--panel); z-index: 1
 table.screen th.sortable { cursor: pointer; user-select: none; }
 table.screen th.sortable:hover { color: var(--accent); }
 table.screen td.num, table.screen th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.screen.rs-collapsed .col-rs { display: none; }
+table.screen th.col-rs { color: var(--accent); }
 table.screen tbody tr:hover { background: var(--panel-2); }
 table.screen tr.active { background: #1d3a52; }
 .tk .ticker-link { background: none; border: none; color: var(--accent); font-weight: 700; font-size: 13px; cursor: pointer; padding: 0; }

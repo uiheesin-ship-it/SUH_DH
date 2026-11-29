@@ -75,6 +75,8 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
     high52 = metrics.high_52w(high)
     low52 = metrics.low_52w(low)
 
+    ret_2w = metrics.pct_return(close, metrics.TRADING_DAYS_2W)
+    ret_1m = metrics.pct_return(close, metrics.TRADING_DAYS_1M)
     ret_3m = metrics.pct_return(close, metrics.TRADING_DAYS_3M)
     ret_6m = metrics.pct_return(close, metrics.TRADING_DAYS_6M)
     ret_12m = metrics.pct_return(close, metrics.TRADING_DAYS_12M)
@@ -138,6 +140,7 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
         "avg_won_volume_20d": round(adv20, 0) if adv20 is not None else None,
         "sma50": sma50, "sma150": sma150, "sma200": sma200, "sma200_20d_ago": sma200_20,
         "high_52w": high52, "low_52w": low52,
+        "ret_2w": ret_2w, "ret_1m": ret_1m,
         "ret_3m": ret_3m, "ret_6m": ret_6m, "ret_12m": ret_12m,
         "prior_uptrend_return": prior_ret, "prior_uptrend_pass": prior_pass,
         "rs_vs_spy_3m": rs_vs_spy_3m, "rs_vs_qqq_3m": rs_vs_qqq_3m,

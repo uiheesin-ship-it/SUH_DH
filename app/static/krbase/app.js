@@ -13,6 +13,10 @@ const API_BASE = (window.SUH_DH_API_BASE || "").replace(/\/+$/, "");
 
 let STOCKS = [];
 let META = {};
+// RS 상세 열(2주·1개월·3개월·6개월·12개월) 접기 토글 — 베이스 스크리너와 동일.
+const RS_COLS = new Set(["rs_pct_2w", "rs_pct_1m", "rs_pct_3m", "rs_pct_6m", "rs_pct_12m"]);
+let rsCollapsed = false;
+try { rsCollapsed = localStorage.getItem("suh_krbase_rs_collapsed") === "1"; } catch (e) {}
 let sortKey = "total_score";
 let sortDir = -1;         // -1 desc, 1 asc
 let currentTicker = null;
@@ -138,6 +142,11 @@ const COLS = [
   ["current_price", "가격", true],
   ["market_cap", "시총", true],
   ["rs_percentile", "RS%", true],
+  ["rs_pct_2w", "RS 2주", true],
+  ["rs_pct_1m", "RS 1개월", true],
+  ["rs_pct_3m", "RS 3개월", true],
+  ["rs_pct_6m", "RS 6개월", true],
+  ["rs_pct_12m", "RS 12개월", true],
   ["distance_to_pivot", "pivot거리", true],
   ["pivot_status", "pivot", false],
   ["base_depth", "베이스", true],
@@ -154,7 +163,8 @@ function render() {
   }
   const head = COLS.map(([k, label, num]) => {
     const arrow = sortKey === k ? (sortDir === -1 ? " ▾" : " ▴") : "";
-    return `<th class="${num ? "num" : ""} sortable" data-key="${k}">${label}${arrow}</th>`;
+    const rsc = RS_COLS.has(k) ? " col-rs" : "";
+    return `<th class="${num ? "num" : ""}${rsc} sortable" data-key="${k}">${label}${arrow}</th>`;
   }).join("");
 
   const body = rows.map((s) => {
@@ -177,6 +187,11 @@ function render() {
       <td class="num">${fmtPrice(s.current_price)}</td>
       <td class="num">${fmtCap(s.market_cap)}</td>
       <td class="num">${fmtNum(s.rs_percentile, 0)}</td>
+      <td class="num col-rs">${fmtNum(s.rs_pct_2w, 0)}</td>
+      <td class="num col-rs">${fmtNum(s.rs_pct_1m, 0)}</td>
+      <td class="num col-rs">${fmtNum(s.rs_pct_3m, 0)}</td>
+      <td class="num col-rs">${fmtNum(s.rs_pct_6m, 0)}</td>
+      <td class="num col-rs">${fmtNum(s.rs_pct_12m, 0)}</td>
       <td class="num">${dist == null ? "-" : (dist * 100).toFixed(1) + "%"}</td>
       <td><span class="badge ${p}">${esc(s.pivot?.pivot_status || "-")}</span></td>
       <td class="num">${s.base?.base_depth == null ? "-"
@@ -186,7 +201,7 @@ function render() {
     </tr>`;
   }).join("");
 
-  $("#content").innerHTML = `<table class="screen">
+  $("#content").innerHTML = `<table class="screen${rsCollapsed ? " rs-collapsed" : ""}">
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 
   document.querySelectorAll("th.sortable").forEach((th) =>
@@ -543,7 +558,9 @@ function exportCsv() {
   const rows = filtered();
   const cols = ["ticker", "company_name", "sector", "industry", "sector_etf",
     "current_price", "market_cap", "avg_dollar_volume_20d", "total_score", "setup_grade",
-    "trend_template_pass", "rs_percentile", "rs_vs_spy_3m", "rs_vs_qqq_3m",
+    "trend_template_pass", "rs_percentile",
+    "rs_pct_2w", "rs_pct_1m", "rs_pct_3m", "rs_pct_6m", "rs_pct_12m",
+    "rs_vs_spy_3m", "rs_vs_qqq_3m",
     "base_start_date", "base_length_days", "base_depth", "pivot_price", "distance_to_pivot",
     "pivot_status", "atr_contraction_ratio", "volume_dry_up_ratio", "high_volume_down_days_20d",
     "sector_action_score", "alert_type", "notes"];
@@ -575,6 +592,14 @@ function exportCsv() {
 // ---------- events ----------
 $("#refresh-btn").addEventListener("click", load);
 $("#csv-btn").addEventListener("click", exportCsv);
+function syncRsBtn() { const b = $("#rs-btn"); if (b) b.textContent = rsCollapsed ? "RS 상세 ▸" : "RS 상세 ▾"; }
+$("#rs-btn").addEventListener("click", () => {
+  rsCollapsed = !rsCollapsed;
+  try { localStorage.setItem("suh_krbase_rs_collapsed", rsCollapsed ? "1" : "0"); } catch (e) {}
+  syncRsBtn();
+  render();
+});
+syncRsBtn();
 $("#chart-close").addEventListener("click", closeChart);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeChart(); });
 window.addEventListener("resize", () => { if (chartData) Plotly.Plots.resize("chart-area"); });
