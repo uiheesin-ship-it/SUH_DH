@@ -89,6 +89,7 @@ function filtered() {
   const q = $("#f-search").value.trim().toUpperCase();
 
   let rows = STOCKS.filter((s) => {
+    if (!passColFilters(s)) return false;   // Excel-style per-column filters (⏷)
     if ((s.total_score ?? 0) < minScore) return false;
     if (grade && s.setup_grade !== grade) return false;
     if (pivot && (s.pivot?.pivot_status) !== pivot) return false;
@@ -131,6 +132,136 @@ const IB_CLS = { prime: "ib-prime", high: "ib-high", watch: "ib-watch", low: "ib
 const BASETYPE = { flat: ["평평", "bt-flat"], tight: ["타이트", "bt-tight"],
                    abc: ["ABC", "bt-abc"], base: ["베이스", "bt-base"], none: ["-", ""] };
 
+// ---------- Excel-style per-column filters (⏷) — mirrors the base screener ----
+// Numeric columns take a min/max range; the entered number is divided by `scale`
+// before comparing to the stored value (시총 500 => 500억 = 5e10원, pivot거리 5 =>
+// 0.05). Categorical columns show a checklist of distinct values.
+const COL_FILTER = {
+  total_score:       { type: "num", scale: 1, unit: "점" },
+  inbase_score:      { type: "num", scale: 1, unit: "점" },
+  beta:              { type: "num", scale: 1, unit: "" },
+  base_type:         { type: "cat", label: (v) => (BASETYPE[v] ? BASETYPE[v][0] : v) },
+  setup_grade:       { type: "cat", label: (v) => v },
+  alert_type:        { type: "cat", label: (v) => v },
+  current_price:     { type: "num", scale: 1, unit: "₩" },
+  market_cap:        { type: "num", scale: 1e-8, unit: "억" },
+  rs_percentile:     { type: "num", scale: 1, unit: "" },
+  rs_pct_2w:         { type: "num", scale: 1, unit: "" },
+  rs_pct_1m:         { type: "num", scale: 1, unit: "" },
+  rs_pct_3m:         { type: "num", scale: 1, unit: "" },
+  rs_pct_6m:         { type: "num", scale: 1, unit: "" },
+  rs_pct_12m:        { type: "num", scale: 1, unit: "" },
+  distance_to_pivot: { type: "num", scale: 100, unit: "%" },
+  pivot_status:      { type: "cat", label: (v) => v },
+  base_depth:        { type: "num", scale: 100, unit: "%" },
+  sector_etf:        { type: "cat", label: (v) => v },
+};
+let colFilters = {};   // key -> {min,max} (num) or {allowed:[...]} (cat)
+
+// Column value used by the filters — raw (not abs) so ranges compare to the
+// stored number; nested fields mirror sortVal.
+function colValue(s, key) {
+  switch (key) {
+    case "distance_to_pivot": return s.pivot?.distance_to_pivot;
+    case "base_depth": return s.base?.base_depth;
+    case "pivot_status": return s.pivot?.pivot_status;
+    default: return s[key];
+  }
+}
+
+function colFilterActive(key) {
+  const f = colFilters[key], meta = COL_FILTER[key];
+  if (!f || !meta) return false;
+  return meta.type === "num" ? (f.min != null || f.max != null)
+                             : !!(f.allowed && f.allowed.length);
+}
+
+function passColFilters(s) {
+  for (const key in colFilters) {
+    const meta = COL_FILTER[key];
+    if (!meta || !colFilterActive(key)) continue;
+    const f = colFilters[key], v = colValue(s, key);
+    if (meta.type === "num") {
+      const sc = meta.scale || 1;
+      if (f.min != null && !(v != null && v >= f.min / sc)) return false;
+      if (f.max != null && !(v != null && v <= f.max / sc)) return false;
+    } else if (!f.allowed.some((a) => String(a) === String(v))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function colDistinct(key) {
+  const set = new Set();
+  STOCKS.forEach((s) => {
+    const v = colValue(s, key);
+    if (v !== null && v !== undefined && v !== "") set.add(v);
+  });
+  return [...set].sort();
+}
+
+let colPopEl = null;
+function closeColPop() {
+  if (colPopEl) { colPopEl.remove(); colPopEl = null; document.removeEventListener("mousedown", onColPopDown, true); }
+}
+function onColPopDown(e) {
+  if (colPopEl && !colPopEl.contains(e.target) && !e.target.classList.contains("col-filter")) closeColPop();
+}
+function openColFilter(key, anchor) {
+  closeColPop();
+  const meta = COL_FILTER[key];
+  if (!meta) return;
+  const f = colFilters[key] = colFilters[key] || (meta.type === "num" ? { min: null, max: null } : { allowed: [] });
+  const label = (COLS.find((c) => c[0] === key) || [])[1] || key;
+  const pop = document.createElement("div");
+  pop.className = "colpop";
+  let inner = `<div class="colpop-h">${esc(label)} 필터</div>`;
+  if (meta.type === "num") {
+    const u = meta.unit || "";
+    inner += `<div class="colpop-row"><span>≥</span><input type="number" id="cp-min" value="${f.min ?? ""}" placeholder="min"><span>${esc(u)}</span></div>
+              <div class="colpop-row"><span>≤</span><input type="number" id="cp-max" value="${f.max ?? ""}" placeholder="max"><span>${esc(u)}</span></div>`;
+  } else {
+    const allowed = new Set((f.allowed || []).map(String));
+    const anySel = allowed.size > 0;
+    inner += `<div class="colpop-actions"><button id="cp-all">전체</button><button id="cp-none">해제</button></div><div class="colpop-list">` +
+      colDistinct(key).map((v) => {
+        const disp = meta.label ? meta.label(v) : String(v);
+        const checked = !anySel || allowed.has(String(v));
+        return `<label><input type="checkbox" class="cp-chk" value="${esc(String(v))}" ${checked ? "checked" : ""}> ${esc(disp)}</label>`;
+      }).join("") + `</div>`;
+  }
+  inner += `<div class="colpop-foot"><button id="cp-clear">이 열 해제</button><button id="cp-clearall">전체 해제</button></div>`;
+  pop.innerHTML = inner;
+  document.body.appendChild(pop);
+  colPopEl = pop;
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
+  pop.style.top = (r.bottom + 4) + "px";
+
+  if (meta.type === "num") {
+    const upd = () => {
+      const mn = pop.querySelector("#cp-min").value, mx = pop.querySelector("#cp-max").value;
+      f.min = mn === "" ? null : +mn; f.max = mx === "" ? null : +mx; render();
+    };
+    pop.querySelector("#cp-min").addEventListener("input", upd);
+    pop.querySelector("#cp-max").addEventListener("input", upd);
+  } else {
+    const chks = () => [...pop.querySelectorAll(".cp-chk")];
+    const updCat = () => {
+      const all = chks(), checked = all.filter((c) => c.checked).map((c) => c.value);
+      f.allowed = (checked.length === all.length || checked.length === 0) ? [] : checked;
+      render();
+    };
+    pop.querySelectorAll(".cp-chk").forEach((c) => c.addEventListener("change", updCat));
+    pop.querySelector("#cp-all").addEventListener("click", () => { chks().forEach((c) => c.checked = true); updCat(); });
+    pop.querySelector("#cp-none").addEventListener("click", () => { chks().forEach((c) => c.checked = false); updCat(); });
+  }
+  pop.querySelector("#cp-clear").addEventListener("click", () => { delete colFilters[key]; closeColPop(); render(); });
+  pop.querySelector("#cp-clearall").addEventListener("click", () => { colFilters = {}; closeColPop(); render(); });
+  setTimeout(() => document.addEventListener("mousedown", onColPopDown, true), 0);
+}
+
 const COLS = [
   ["ticker", "티커", false],
   ["total_score", "점수", true],
@@ -164,7 +295,9 @@ function render() {
   const head = COLS.map(([k, label, num]) => {
     const arrow = sortKey === k ? (sortDir === -1 ? " ▾" : " ▴") : "";
     const rsc = RS_COLS.has(k) ? " col-rs" : "";
-    return `<th class="${num ? "num" : ""}${rsc} sortable" data-key="${k}">${label}${arrow}</th>`;
+    const fic = COL_FILTER[k]
+      ? `<span class="col-filter${colFilterActive(k) ? " on" : ""}" data-fkey="${k}" title="열 필터">⏷</span>` : "";
+    return `<th class="${num ? "num" : ""}${rsc} sortable" data-key="${k}">${label}${arrow}${fic}</th>`;
   }).join("");
 
   const body = rows.map((s) => {
@@ -211,6 +344,8 @@ function render() {
       else { sortKey = k; sortDir = (k === "ticker" || k === "sector_etf") ? 1 : -1; }
       render();
     }));
+  document.querySelectorAll(".col-filter").forEach((el) =>
+    el.addEventListener("click", (e) => { e.stopPropagation(); openColFilter(el.dataset.fkey, el); }));
   if (currentTicker) {
     document.querySelectorAll(`tr[data-ticker="${CSS.escape(currentTicker)}"]`)
       .forEach((r) => r.classList.add("active"));
@@ -589,9 +724,49 @@ function exportCsv() {
   URL.revokeObjectURL(a.href);
 }
 
+// ---------- TradingView TXT export ----------
+// Turn the currently filtered tickers into a "KRX:SYMBOL" comma list for
+// TradingView's watchlist import. Korean stocks (KOSPI and KOSDAQ both) use the
+// KRX exchange prefix with the 6-digit code, so no exchange lookup is needed.
+function tvSymbolKr(ticker) {
+  const t = String(ticker || "").trim();
+  return t ? `KRX:${t}` : "";
+}
+// Sector-grouped text: each group preceded by a "###Sector" header, comma-joined.
+function tvGroupedTextKr(rows) {
+  const groups = new Map();   // sector -> [symbols], first-seen order preserved
+  for (const s of rows) {
+    const sec = String(s.sector || s.market || "기타").replace(/,/g, " ");
+    const sym = tvSymbolKr(s.ticker);
+    if (!sym) continue;
+    if (!groups.has(sec)) groups.set(sec, []);
+    groups.get(sec).push(sym);
+  }
+  const parts = [];
+  let total = 0;
+  for (const [sec, syms] of groups) {
+    if (!syms.length) continue;
+    parts.push("###" + sec);
+    for (const sym of syms) { parts.push(sym); total++; }
+  }
+  return { text: parts.join(","), total };
+}
+function exportTradingView() {
+  const rows = filtered();
+  if (!rows.length) { alert("표시된 종목이 없습니다."); return; }
+  const { text, total } = tvGroupedTextKr(rows);
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tradingview_krbase_${new Date().toISOString().slice(0, 10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 // ---------- events ----------
 $("#refresh-btn").addEventListener("click", load);
 $("#csv-btn").addEventListener("click", exportCsv);
+if ($("#tv-btn")) $("#tv-btn").addEventListener("click", exportTradingView);
 function syncRsBtn() { const b = $("#rs-btn"); if (b) b.textContent = rsCollapsed ? "RS 상세 ▸" : "RS 상세 ▾"; }
 $("#rs-btn").addEventListener("click", () => {
   rsCollapsed = !rsCollapsed;
