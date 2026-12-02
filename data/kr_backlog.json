@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-12-01T04:23:43+00:00",
+    "updated": "2026-12-02T12:15:22+00:00",
     "note": "수주잔고는 정기보고서 본문 '수주상황' 표에서 추출한 근사치입니다. 표 양식이 회사마다 달라 오차가 있을 수 있으니 각 행의 출처(DART) 링크로 확인하세요. 최초 데이터는 `python tools/kr_dart_backlog.py --backfill` (DART_API_KEY 필요, kr-backlog 워크플로)로 채웁니다.",
     "seen": [
       "20250509000035",
@@ -7680,7 +7680,20 @@
       "20261130001683",
       "20261130001684",
       "20261130001779",
-      "20261201000055"
+      "20261201000055",
+      "20261201000236",
+      "20261201000254",
+      "20261201000290",
+      "20261201000337",
+      "20261201000342",
+      "20261201000348",
+      "20261201000350",
+      "20261201000423",
+      "20261202000090",
+      "20261202000104",
+      "20261202000112",
+      "20261202000316",
+      "20261202000415"
     ]
   },
   "companies": {
@@ -33121,6 +33134,20 @@
           "currency": null,
           "method": "total-row",
           "header": "기말 수주 잔고액(2026년 반기)"
+        },
+        {
+          "period": "2025-12",
+          "quarter": "2025 연간",
+          "rcept_dt": "2026-12-01",
+          "rcept_no": "20261201000254",
+          "report_nm": "[기재정정]사업보고서 (2025.12)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000254",
+          "backlog_krw": 26081555382,
+          "backlog_raw": "26,081,555,382",
+          "unit": "원",
+          "currency": null,
+          "method": "total-row",
+          "header": "기말수주잔고액(2025년말)"
         }
       ],
       "industry": "이차전지 전극공정 장비, 증착·검사·측정 장비"
@@ -43868,6 +43895,72 @@
           "header": "[제품별 수주잔고 현황]"
         }
       ]
+    },
+    "003060": {
+      "stock_code": "003060",
+      "corp_code": "00101044",
+      "name": "에이프로젠바이오로직스",
+      "market": "KOSPI",
+      "sector": "의약품 제조업",
+      "quarters": [
+        {
+          "period": "2025-12",
+          "quarter": "2025 연간",
+          "rcept_dt": "2026-12-01",
+          "rcept_no": "20261201000350",
+          "report_nm": "[기재정정]사업보고서 (2025.12)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000350",
+          "backlog_krw": 36,
+          "backlog_raw": "36",
+          "unit": "원",
+          "currency": null,
+          "method": "row-sum",
+          "header": "수주잔고"
+        },
+        {
+          "period": "2024-12",
+          "quarter": "2024 연간",
+          "rcept_dt": "2026-12-01",
+          "rcept_no": "20261201000348",
+          "report_nm": "[기재정정]사업보고서 (2024.12)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000348",
+          "backlog_krw": 9180188000,
+          "backlog_raw": "9,180,188",
+          "unit": "천원",
+          "currency": null,
+          "method": "single-row",
+          "header": "기초공사계약잔액"
+        },
+        {
+          "period": "2023-12",
+          "quarter": "2023 연간",
+          "rcept_dt": "2026-12-01",
+          "rcept_no": "20261201000342",
+          "report_nm": "[기재정정]사업보고서 (2023.12)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000342",
+          "backlog_krw": 5359000,
+          "backlog_raw": "5,359",
+          "unit": "천원",
+          "currency": null,
+          "method": "total-row",
+          "header": "수주잔고"
+        },
+        {
+          "period": "2022-12",
+          "quarter": "2022 연간",
+          "rcept_dt": "2026-12-01",
+          "rcept_no": "20261201000337",
+          "report_nm": "[기재정정]사업보고서 (2022.12)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000337",
+          "backlog_krw": 9180188000,
+          "backlog_raw": "9,180,188",
+          "unit": "천원",
+          "currency": null,
+          "method": "total-row",
+          "header": "수주잔고"
+        }
+      ],
+      "industry": "의약품(항생제,영양수액제,드링크제,철결핍성빈혈예방치료제,경옥동충하초) 제조,판매"
     }
   }
 }
