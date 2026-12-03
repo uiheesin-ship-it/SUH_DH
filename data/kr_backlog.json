@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-12-02T12:15:22+00:00",
+    "updated": "2026-12-03T16:14:19+00:00",
     "note": "수주잔고는 정기보고서 본문 '수주상황' 표에서 추출한 근사치입니다. 표 양식이 회사마다 달라 오차가 있을 수 있으니 각 행의 출처(DART) 링크로 확인하세요. 최초 데이터는 `python tools/kr_dart_backlog.py --backfill` (DART_API_KEY 필요, kr-backlog 워크플로)로 채웁니다.",
     "seen": [
       "20250509000035",
@@ -7693,7 +7693,13 @@
       "20261202000104",
       "20261202000112",
       "20261202000316",
-      "20261202000415"
+      "20261202000415",
+      "20261203000112",
+      "20261203000397",
+      "20261203000400",
+      "20261203000404",
+      "20261203000421",
+      "20261203000443"
     ]
   },
   "companies": {
@@ -27911,10 +27917,10 @@
         {
           "period": "2026-06",
           "quarter": "2026 반기",
-          "rcept_dt": "2026-08-14",
-          "rcept_no": "20260814002063",
-          "report_nm": "반기보고서 (2026.06)",
-          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002063",
+          "rcept_dt": "2026-12-03",
+          "rcept_no": "20261203000112",
+          "report_nm": "[기재정정]반기보고서 (2026.06)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000112",
           "backlog_krw": 27308100000000,
           "backlog_raw": "273,081",
           "unit": "억원",
@@ -41579,10 +41585,10 @@
         {
           "period": "2026-09",
           "quarter": "2026 3Q",
-          "rcept_dt": "2026-11-13",
-          "rcept_no": "20261113001030",
-          "report_nm": "분기보고서 (2026.09)",
-          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001030",
+          "rcept_dt": "2026-12-03",
+          "rcept_no": "20261203000421",
+          "report_nm": "[기재정정]분기보고서 (2026.09)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000421",
           "backlog_krw": 0,
           "backlog_raw": "0",
           "unit": "원",
@@ -42440,13 +42446,41 @@
         {
           "period": "2026-09",
           "quarter": "2026 3Q",
-          "rcept_dt": "2026-11-13",
-          "rcept_no": "20261113000986",
-          "report_nm": "분기보고서 (2026.09)",
-          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000986",
-          "backlog_krw": 75,
+          "rcept_dt": "2026-12-03",
+          "rcept_no": "20261203000404",
+          "report_nm": "[기재정정]분기보고서 (2026.09)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000404",
+          "backlog_krw": 75000000,
           "backlog_raw": "75",
-          "unit": "원",
+          "unit": "백만원",
+          "currency": null,
+          "method": "total-row",
+          "header": "수주잔고"
+        },
+        {
+          "period": "2026-06",
+          "quarter": "2026 반기",
+          "rcept_dt": "2026-12-03",
+          "rcept_no": "20261203000400",
+          "report_nm": "[기재정정]반기보고서 (2026.06)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000400",
+          "backlog_krw": 54000000,
+          "backlog_raw": "54",
+          "unit": "백만원",
+          "currency": null,
+          "method": "total-row",
+          "header": "수주잔고"
+        },
+        {
+          "period": "2026-03",
+          "quarter": "2026 1Q",
+          "rcept_dt": "2026-12-03",
+          "rcept_no": "20261203000397",
+          "report_nm": "[기재정정]분기보고서 (2026.03)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000397",
+          "backlog_krw": 56000000,
+          "backlog_raw": "56",
+          "unit": "백만원",
           "currency": null,
           "method": "total-row",
           "header": "수주잔고"
