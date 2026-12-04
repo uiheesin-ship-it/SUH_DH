@@ -1,11 +1,5 @@
 {
 "sent": [
-"https://www.cnbc.com/2026/11/06/cramer-coreweave-nebius-earnings.html",
-"https://www.bloomberg.com/news/articles/2026-11-06/neocloud-groq-aims-to-double-value-to-8-billion-amid-ai-selloff",
-"https://asia.nikkei.com/business/technology/asia-s-ai-supply-chain-and-us-data-centers-set-to-weather-blue-wave",
-"https://www.datacenterdynamics.com/en/news/ongoing-labor-dispute-sees-micron-pause-construction-at-its-45bn-memory-fab-in-taoyuan-taiwan-report/",
-"https://www.bloomberg.com/news/videos/2026-11-07/ai-trade-faces-a-post-election-reality-check-video",
-"https://www.cnbc.com/2026/11/07/anthropic-ipo-ai-data-center-backlash.html",
 "https://www.cnbc.com/2026/11/07/josh-gottheimer-ai-stocks-congress-trading-ban.html",
 "https://www.datacenterdynamics.com/en/opinions/water-stewardship-starts-with-design-not-offsets/",
 "https://www.ft.com/content/a55a2a22-4479-4f93-a445-6147a5c6d790?syn-25a6b1a6=1",
@@ -499,7 +493,13 @@
 "https://www.bloomberg.com/news/articles/2026-12-03/minimax-unveils-new-ai-model-built-to-run-on-chinese-chips",
 "https://www.datacenterdynamics.com/en/news/australias-queensland-delays-assessment-of-proposed-14gw-anthropic-data-center-following-local-pushback/",
 "https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html",
-"https://www.cnbc.com/2026/12/04/aws-nvidia-open-weight-ai.html"
+"https://www.cnbc.com/2026/12/04/aws-nvidia-open-weight-ai.html",
+"https://www.cnbc.com/2026/12/03/nvidia-china-chip-access-rules.html",
+"https://www.bloomberg.com/news/articles/2026-12-04/airtrunk-plans-about-20-billion-for-japan-data-center-buildout",
+"https://www.bloomberg.com/news/articles/2026-12-04/trump-s-chips-solar-materials-policy-exposes-reshoring-struggle",
+"https://www.bloomberg.com/news/articles/2026-12-04/jefferies-wood-calls-year-end-stock-rally-after-ai-chip-rout",
+"https://www.cnbc.com/2026/12/04/openai-revenue-target-wsj.html",
+"https://www.datacenterdynamics.com/en/news/the-supreme-court-grants-appeals-against-the-data-center-decree/"
 ],
-"updated": "2026-12-04T10:08:58+00:00"
+"updated": "2026-12-04T19:21:43+00:00"
 }
