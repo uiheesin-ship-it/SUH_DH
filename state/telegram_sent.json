@@ -1,15 +1,5 @@
 {
 "sent": [
-"https://www.bloomberg.com/news/videos/2026-11-06/chip-stocks-roar-back-as-strong-data-sink-bonds-video",
-"https://www.cnbc.com/2026/11/06/coreweave-bond-yield-tops-16percent-as-ai-credit-stress-rises.html",
-"https://www.cnbc.com/2026/11/06/open-ai-data-centers-election.html",
-"https://www.bloomberg.com/news/articles/2026-11-06/microsoft-is-winding-down-oracle-deal-to-rent-ai-cloud-capacity",
-"https://www.cnbc.com/2026/11/06/microsoft-moves-to-consolidate-its-relationships-with-neoclouds-in-ai.html",
-"https://www.cnbc.com/2026/11/06/data-centers-ai-elections-hassett.html",
-"https://www.bloomberg.com/news/articles/2026-11-06/google-takes-over-wyoming-data-center-that-crusoe-had-pitched",
-"https://www.bloomberg.com/news/videos/2026-11-06/data-center-delays-risk-an-air-gap-for-chips-lovell-video",
-"https://www.bloomberg.com/news/articles/2026-11-06/us-job-gains-may-be-spreading-from-ai-buildout-to-implementation",
-"https://www.bloomberg.com/news/videos/2026-11-06/ai-selloff-exposes-data-center-boom-risks-video",
 "https://www.cnbc.com/2026/11/06/cramer-coreweave-nebius-earnings.html",
 "https://www.bloomberg.com/news/articles/2026-11-06/neocloud-groq-aims-to-double-value-to-8-billion-amid-ai-selloff",
 "https://asia.nikkei.com/business/technology/asia-s-ai-supply-chain-and-us-data-centers-set-to-weather-blue-wave",
@@ -499,7 +489,17 @@
 "https://www.cnbc.com/2026/12/03/jensen-huang-nvidia-congress-testimony.html",
 "https://www.datacenterdynamics.com/en/marketwatch/why-ai-ready-batteries-cant-be-judged-on-runtime-alone/",
 "https://www.cnbc.com/2026/12/02/nvidia-tim-teter-jensen-huang-china-congress.html",
-"https://www.bloomberg.com/news/articles/2026-12-03/nvidia-rival-majestic-wins-600-million-in-orders-for-ai-server"
+"https://www.bloomberg.com/news/articles/2026-12-03/nvidia-rival-majestic-wins-600-million-in-orders-for-ai-server",
+"https://asia.nikkei.com/business/business-deals/renesas-set-to-buy-shuttered-sharp-lcd-plant-to-make-chips-for-ai-servers",
+"https://www.datacenterdynamics.com/en/news/openai-in-talks-with-sb-energy-for-300mw-jalape%C3%B1o-chip-deployment-at-freebird-data-center-in-texas-report/",
+"https://www.datacenterdynamics.com/en/news/meta-negotiating-deal-with-blackstone-backed-neocloud-crux-ai-to-lease-375mw-of-tpu-capacity-report/",
+"https://www.bloomberg.com/news/articles/2026-12-03/bytedance-s-brazil-data-center-push-hits-snag-after-us-crackdown",
+"https://www.datacenterdynamics.com/en/news/sewai-partners-with-nvidia-to-develop-agentic-ai-for-energy-and-water-utilities/",
+"https://www.datacenterdynamics.com/en/news/liteon-and-maiaedge-offer-micro-data-center-and-connectivity-solution-for-inferencing/",
+"https://www.bloomberg.com/news/articles/2026-12-03/minimax-unveils-new-ai-model-built-to-run-on-chinese-chips",
+"https://www.datacenterdynamics.com/en/news/australias-queensland-delays-assessment-of-proposed-14gw-anthropic-data-center-following-local-pushback/",
+"https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html",
+"https://www.cnbc.com/2026/12/04/aws-nvidia-open-weight-ai.html"
 ],
-"updated": "2026-12-03T19:51:03+00:00"
+"updated": "2026-12-04T10:08:58+00:00"
 }
