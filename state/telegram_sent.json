@@ -1,15 +1,5 @@
 {
 "sent": [
-"https://www.bloomberg.com/news/articles/2026-11-10/moonshot-rents-nvidia-s-top-ai-chips-in-china-documents-show",
-"https://www.bloomberg.com/news/articles/2026-11-10/softbank-group-earnings-loss-after-ai-worries-hit-tech-stocks-masayoshi-son",
-"https://www.cnbc.com/2026/11/09/jensen-huang-affair-nvidia-succession.html",
-"https://www.bloomberg.com/news/videos/2026-11-10/former-fed-s-evans-ai-boom-adds-to-inflation-risks-video",
-"https://asia.nikkei.com/business/technology/artificial-intelligence/tsmc-earmarks-up-to-1bn-to-buy-anthropic-and-openai-shares",
-"https://www.bloomberg.com/news/articles/2026-11-10/alibaba-s-chip-design-unit-t-head-files-for-hong-kong-listing",
-"https://www.datacenterdynamics.com/en/news/germanys-deutsche-telekom-to-expand-munich-ai-data-center-by-20mw/",
-"https://www.datacenterdynamics.com/en/news/tensorbay-launches-1mw-containerized-aipods/",
-"https://www.cnbc.com/2026/11/10/jensen-huang-nvidia-china-ties.html",
-"https://www.datacenterdynamics.com/en/news/boosteroid-gaw-capital-and-firebird-ai-plan-480mw-data-center-in-kazakhstan/",
 "https://www.datacenterdynamics.com/en/news/softbank-petros-and-grab-plan-malaysian-data-center-buildout-with-long-term-target-of-5gw/",
 "https://www.bloomberg.com/news/videos/2026-11-10/open-interest-11-10-2026-video",
 "https://www.cnbc.com/2026/11/10/moolenaar-nvidia-jensen-huang-affair-chinese-spy.html",
@@ -499,7 +489,17 @@
 "https://www.bloomberg.com/news/articles/2026-12-07/ai-computing-neoclouds-set-to-spend-40-less-on-data-center-woes",
 "https://www.bloomberg.com/news/articles/2026-12-07/ntt-eyes-partners-to-chase-3-gigawatt-data-center-growth-target",
 "https://www.bloomberg.com/news/articles/2026-12-07/samsung-s-pricey-modexus-deal-shows-heated-race-for-ai-cooling",
-"https://www.cnbc.com/2026/12/07/bitcoin-rebounds-ai-encryption.html"
+"https://www.cnbc.com/2026/12/07/bitcoin-rebounds-ai-encryption.html",
+"https://www.datacenterdynamics.com/en/news/dcd-podcast-out-now-ddn-ceo-alex-bouzari-on-the-state-of-the-ai-market/",
+"https://www.datacenterdynamics.com/en/news/axelera-ai-and-sipearl-co-develop-first-european-designed-ai-server/",
+"https://www.datacenterdynamics.com/en/news/oxbridge-re-targets-30mw-of-us-data-center-power-capacity-in-2027/",
+"https://www.datacenterdynamics.com/en/news/core-ai-holdings-forms-jv-with-radiant-space-on-plasma-powered-orbital-data-centers/",
+"https://www.datacenterdynamics.com/en/opinions/steam-power-reliably-supports-data-center-power-needs/",
+"https://www.datacenterdynamics.com/en/news/anthropic-is-recruiting-data-center-community-engagement-managers-across-australia-canada-and-the-us/",
+"https://www.datacenterdynamics.com/en/news/solidigm-cancels-planned-45bn-memory-chip-fab-in-marcy-new-york/",
+"https://www.datacenterdynamics.com/en/opinions/total-data-center-integrity-in-the-ai-era/",
+"https://www.datacenterdynamics.com/en/analysis/800vdc-power-data-center/",
+"https://www.cnbc.com/2026/12/07/amd-china-export-controls-nvidia.html"
 ],
-"updated": "2026-12-07T09:34:03+00:00"
+"updated": "2026-12-08T10:15:58+00:00"
 }
