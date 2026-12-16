@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-12-16T06:52:33+00:00",
+    "updated": "2026-12-16T21:59:36+00:00",
     "note": "수주잔고는 정기보고서 본문 '수주상황' 표에서 추출한 근사치입니다. 표 양식이 회사마다 달라 오차가 있을 수 있으니 각 행의 출처(DART) 링크로 확인하세요. 최초 데이터는 `python tools/kr_dart_backlog.py --backfill` (DART_API_KEY 필요, kr-backlog 워크플로)로 채웁니다.",
     "seen": [
       "20250509000035",
@@ -7740,7 +7740,9 @@
       "20261215000390",
       "20261215000482",
       "20261215000484",
-      "20261216000217"
+      "20261216000217",
+      "20261216000428",
+      "20261216000460"
     ]
   },
   "companies": {
@@ -21114,6 +21116,20 @@
       "market": "KOSDAQ",
       "sector": "영상 및 음향기기 제조업",
       "quarters": [
+        {
+          "period": "2026-09",
+          "quarter": "2026 3Q",
+          "rcept_dt": "2026-12-16",
+          "rcept_no": "20261216000460",
+          "report_nm": "사업보고서 (2026.09)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000460",
+          "backlog_krw": 6815756853,
+          "backlog_raw": "6,815,756,853",
+          "unit": "원",
+          "currency": null,
+          "method": "total-row",
+          "header": "수주잔고"
+        },
         {
           "period": "2026-06",
           "quarter": "2026 반기",
@@ -44074,6 +44090,30 @@
         }
       ],
       "industry": "LTE 및 5G 통신장비"
+    },
+    "0159C0": {
+      "stock_code": "0159C0",
+      "corp_code": "01557541",
+      "name": "해드림에너지",
+      "market": "KONEX",
+      "sector": "전기 및 통신 공사업",
+      "quarters": [
+        {
+          "period": "2025-12",
+          "quarter": "2025 연간",
+          "rcept_dt": "2026-12-16",
+          "rcept_no": "20261216000428",
+          "report_nm": "사업보고서 (2025.12)",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000428",
+          "backlog_krw": 73,
+          "backlog_raw": "73mW",
+          "unit": "원",
+          "currency": null,
+          "method": "single-row",
+          "header": "수주잔고"
+        }
+      ],
+      "industry": "태양광발전장치"
     }
   }
 }
