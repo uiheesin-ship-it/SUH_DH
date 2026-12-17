@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-12-16T21:59:36+00:00",
+    "updated": "2026-12-17T18:48:06+00:00",
     "note": "수주잔고는 정기보고서 본문 '수주상황' 표에서 추출한 근사치입니다. 표 양식이 회사마다 달라 오차가 있을 수 있으니 각 행의 출처(DART) 링크로 확인하세요. 최초 데이터는 `python tools/kr_dart_backlog.py --backfill` (DART_API_KEY 필요, kr-backlog 워크플로)로 채웁니다.",
     "seen": [
       "20250509000035",
@@ -7742,7 +7742,11 @@
       "20261215000484",
       "20261216000217",
       "20261216000428",
-      "20261216000460"
+      "20261216000460",
+      "20261217000328",
+      "20261217000560",
+      "20261217000569",
+      "20261217000582"
     ]
   },
   "companies": {
@@ -34692,10 +34696,10 @@
         {
           "period": "2025-12",
           "quarter": "2025 연간",
-          "rcept_dt": "2026-10-01",
-          "rcept_no": "20261001000609",
+          "rcept_dt": "2026-12-17",
+          "rcept_no": "20261217000582",
           "report_nm": "[기재정정]사업보고서 (2025.12)",
-          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000609",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000582",
           "backlog_krw": 68,
           "backlog_raw": "68",
           "unit": "원",
@@ -34706,10 +34710,10 @@
         {
           "period": "2024-12",
           "quarter": "2024 연간",
-          "rcept_dt": "2026-10-01",
-          "rcept_no": "20261001000607",
+          "rcept_dt": "2026-12-17",
+          "rcept_no": "20261217000569",
           "report_nm": "[기재정정]사업보고서 (2024.12)",
-          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000607",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000569",
           "backlog_krw": 68,
           "backlog_raw": "68",
           "unit": "원",
@@ -34720,10 +34724,10 @@
         {
           "period": "2023-12",
           "quarter": "2023 연간",
-          "rcept_dt": "2026-10-01",
-          "rcept_no": "20261001000604",
+          "rcept_dt": "2026-12-17",
+          "rcept_no": "20261217000560",
           "report_nm": "[기재정정]사업보고서 (2023.12)",
-          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000604",
+          "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000560",
           "backlog_krw": 70,
           "backlog_raw": "70",
           "unit": "원",
