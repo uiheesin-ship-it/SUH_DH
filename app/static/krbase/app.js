@@ -309,7 +309,7 @@ function render() {
     const dist = s.pivot?.distance_to_pivot;
     return `<tr data-ticker="${esc(s.ticker)}">
       <td class="tk">
-        <button class="ticker-link" onclick="openChart('${esc(s.ticker)}')">${esc(s.ticker)}</button>${s.is_ipo ? ` <span class="badge bt-abc" title="신규 상장(히스토리 ${s.history_days ?? "?"}일) — 이평선 조건은 적응 모드로 판정, 자체 50일선 위만 편입">신규상장</span>` : ""}
+        <button class="ticker-link" onclick="openChart('${esc(s.ticker)}')">${esc(s.ticker)}</button>${s.is_ipo ? ` <span class="badge bt-abc" title="신규 상장(히스토리 ${s.history_days ?? "?"}일) — 이평선 조건은 적응 모드로 판정. 50거래일 이상이면 자체 50일선 위만 편입">신규상장</span>` : ""}
         <div class="company">${esc(s.company_name || "")}</div>
       </td>
       <td class="num score"><b>${fmtNum(s.total_score, 0)}</b></td>

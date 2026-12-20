@@ -58,7 +58,7 @@
     <label>섹터
       <select id="f-sector"><option value="">전체</option></select>
     </label>
-    <label class="chk" title="최근 상장(히스토리 200거래일 미만) 종목만. 이평선 조건은 적응 모드로 판정되고, 자체 계산 50일선 위인 종목만 편입됩니다.">신규상장만
+    <label class="chk" title="최근 상장(히스토리 200거래일 미만) 종목만. 이평선 조건은 적응 모드로 판정됩니다. 50거래일 이하 신규상장도 모두 포함하며, 50거래일 이상이면 자체 50일선 위인 종목만 편입됩니다.">신규상장만
       <input type="checkbox" id="f-ipo" />
     </label>
     <label class="search">검색
@@ -108,6 +108,6 @@
 
   <script src="config.js"></script>
   <script src="../shared/data-source.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

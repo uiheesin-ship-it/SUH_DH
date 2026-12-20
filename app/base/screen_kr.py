@@ -25,6 +25,10 @@ import numpy as np
 from . import detect, inbase, metrics, rs, scoring, sector
 from .config import load as load_config
 
+# Minimum bars for a KR new listing to be analysed (about two weeks of trading —
+# enough for the 2-week return). Below this there is no signal to show at all.
+KR_NEW_LISTING_MIN_BARS = 10
+
 KOSPI = "^KS11"
 KOSDAQ = "^KQ11"
 
@@ -64,7 +68,10 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
     # evaluated with the adapted trend template below instead of being dropped.
     ipo_cfg = cfg.get("ipo") or {}
     ipo_enabled = bool(ipo_cfg.get("enabled"))
-    min_hist = int(ipo_cfg.get("min_history_days", 40)) if ipo_enabled else int(cfg["min_history_days"])
+    # KR keeps EVERY new listing from its first bars on (a few days of trading is
+    # enough to show up). Only the 50-day rule below needs 50 bars, so names
+    # younger than that are shown and simply score low on the averages they lack.
+    min_hist = KR_NEW_LISTING_MIN_BARS if ipo_enabled else int(cfg["min_history_days"])
     if len(close) < min_hist:
         return None
     short_history = bool(ipo_enabled and len(close) < int(ipo_cfg.get("short_history_threshold", 200)))
@@ -83,10 +90,12 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
     high52 = metrics.high_52w(high)
     low52 = metrics.low_52w(low)
 
-    # A young listing counts only while it trades above its own 50-day — the same
+    # A new listing that already has a 50-day average must trade above it — the same
     # rule the US base screener applies to IPOs. We compute the SMA50 from bars, so
     # it is timely on the day the name first has 50 bars (no vendor lag).
-    if short_history and (sma50 is None or price < sma50):
+    # Gate on the 50-day only once it exists (>= 50 bars). Younger listings (no SMA50
+    # yet) are kept, so every new listing shows up from its first days of trading.
+    if short_history and sma50 is not None and price < sma50:
         return None
 
     ret_2w = metrics.pct_return(close, metrics.TRADING_DAYS_2W)
