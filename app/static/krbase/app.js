@@ -87,9 +87,11 @@ function filtered() {
   const alert = $("#f-alert").value;
   const sector = $("#f-sector").value;
   const q = $("#f-search").value.trim().toUpperCase();
+  const ipoOnly = $("#f-ipo") ? $("#f-ipo").checked : false;
 
   let rows = STOCKS.filter((s) => {
     if (!passColFilters(s)) return false;   // Excel-style per-column filters (⏷)
+    if (ipoOnly && !s.is_ipo) return false; // 신규상장만 (히스토리 짧은 최근 상장주)
     if ((s.total_score ?? 0) < minScore) return false;
     if (grade && s.setup_grade !== grade) return false;
     if (pivot && (s.pivot?.pivot_status) !== pivot) return false;
@@ -307,7 +309,7 @@ function render() {
     const dist = s.pivot?.distance_to_pivot;
     return `<tr data-ticker="${esc(s.ticker)}">
       <td class="tk">
-        <button class="ticker-link" onclick="openChart('${esc(s.ticker)}')">${esc(s.ticker)}</button>
+        <button class="ticker-link" onclick="openChart('${esc(s.ticker)}')">${esc(s.ticker)}</button>${s.is_ipo ? ` <span class="badge bt-abc" title="신규 상장(히스토리 ${s.history_days ?? "?"}일) — 이평선 조건은 적응 모드로 판정, 자체 50일선 위만 편입">신규상장</span>` : ""}
         <div class="company">${esc(s.company_name || "")}</div>
       </td>
       <td class="num score"><b>${fmtNum(s.total_score, 0)}</b></td>
@@ -693,7 +695,7 @@ function exportCsv() {
   const rows = filtered();
   const cols = ["ticker", "company_name", "sector", "industry", "sector_etf",
     "current_price", "market_cap", "avg_dollar_volume_20d", "total_score", "setup_grade",
-    "trend_template_pass", "rs_percentile",
+    "trend_template_pass", "is_ipo", "history_days", "rs_percentile",
     "rs_pct_2w", "rs_pct_1m", "rs_pct_3m", "rs_pct_6m", "rs_pct_12m",
     "rs_vs_spy_3m", "rs_vs_qqq_3m",
     "base_start_date", "base_length_days", "base_depth", "pivot_price", "distance_to_pivot",
@@ -778,7 +780,7 @@ syncRsBtn();
 $("#chart-close").addEventListener("click", closeChart);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeChart(); });
 window.addEventListener("resize", () => { if (chartData) Plotly.Plots.resize("chart-area"); });
-["f-grade", "f-pivot", "f-alert", "f-sector"].forEach((id) =>
+["f-grade", "f-pivot", "f-alert", "f-sector", "f-ipo"].forEach((id) =>
   $("#" + id).addEventListener("change", render));
 $("#f-search").addEventListener("input", render);
 $("#f-score").addEventListener("input", () => { $("#f-score-val").textContent = $("#f-score").value; render(); });

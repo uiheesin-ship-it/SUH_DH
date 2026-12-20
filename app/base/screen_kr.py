@@ -59,8 +59,15 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
     volume = bars.get("volume") or []
     dates = bars.get("dates") or []
 
-    if len(close) < int(cfg["min_history_days"]):
+    # IPO mode lowers the hard history gate (a recent listing can't have 200 bars),
+    # same as the US base screener. Names under short_history_threshold bars are
+    # evaluated with the adapted trend template below instead of being dropped.
+    ipo_cfg = cfg.get("ipo") or {}
+    ipo_enabled = bool(ipo_cfg.get("enabled"))
+    min_hist = int(ipo_cfg.get("min_history_days", 40)) if ipo_enabled else int(cfg["min_history_days"])
+    if len(close) < min_hist:
         return None
+    short_history = bool(ipo_enabled and len(close) < int(ipo_cfg.get("short_history_threshold", 200)))
     price = close[-1]
     if not price or price <= 0:
         return None
@@ -72,8 +79,15 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
     sma150 = metrics.sma(close, 150)
     sma200 = metrics.sma(close, 200)
     sma200_20 = metrics.value_n_days_ago(metrics.sma_series(close, 200), 20)
+    sma50_20 = metrics.value_n_days_ago(metrics.sma_series(close, 50), 20)
     high52 = metrics.high_52w(high)
     low52 = metrics.low_52w(low)
+
+    # A young listing counts only while it trades above its own 50-day — the same
+    # rule the US base screener applies to IPOs. We compute the SMA50 from bars, so
+    # it is timely on the day the name first has 50 bars (no vendor lag).
+    if short_history and (sma50 is None or price < sma50):
+        return None
 
     ret_2w = metrics.pct_return(close, metrics.TRADING_DAYS_2W)
     ret_1m = metrics.pct_return(close, metrics.TRADING_DAYS_1M)
@@ -139,6 +153,9 @@ def _build_record(cand: dict, bars: dict, kospi: dict | None, kosdaq: dict | Non
         "market_cap": cand.get("market_cap"),
         "avg_won_volume_20d": round(adv20, 0) if adv20 is not None else None,
         "sma50": sma50, "sma150": sma150, "sma200": sma200, "sma200_20d_ago": sma200_20,
+        "sma50_20d_ago": sma50_20,
+        # new listing: short history, evaluated with the adapted trend template
+        "is_ipo": short_history, "history_days": len(close),
         "high_52w": high52, "low_52w": low52,
         "ret_2w": ret_2w, "ret_1m": ret_1m,
         "ret_3m": ret_3m, "ret_6m": ret_6m, "ret_12m": ret_12m,
@@ -192,6 +209,8 @@ def run_scan(cfg: dict | None = None, limit: int | None = None,
         tt = metrics.trend_template(
             rec["current_price"], rec["sma50"], rec["sma150"], rec["sma200"],
             rec.get("sma200_20d_ago"), rec["high_52w"], rec["low_52w"], rec["rs_percentile"],
+            sma50_20d_ago=rec.get("sma50_20d_ago"),
+            short_history=bool(rec.get("is_ipo")),
             min_rs_percentile=tt_cfg["min_rs_percentile"],
             min_vs_low=tt_cfg["min_price_vs_52w_low"],
             min_vs_high=tt_cfg["min_price_vs_52w_high"],
