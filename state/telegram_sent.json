@@ -1,11 +1,5 @@
 {
 "sent": [
-"https://www.cnbc.com/2026/11/23/asia-markets-kospi-taiwan-china-csi300.html",
-"https://www.bloomberg.com/news/articles/2026-11-23/china-s-next-ai-deals-clouded-by-selloff-after-anthropic-ipo",
-"https://www.datacenterdynamics.com/en/news/uae-telco-du-launches-sovereign-ai-platform/",
-"https://www.datacenterdynamics.com/en/news/northern-europe-energy-eyes-200mw-data-center-project-outside-riga-latvia/",
-"https://www.datacenterdynamics.com/en/marketwatch/solving-cabling-challenges-behind-ai-data-center-growth/",
-"https://www.datacenterdynamics.com/en/news/ai-server-oems-hiking-prices-by-45-as-memory-shortage-bites-report/",
 "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo-market-rally.html",
 "https://www.cnbc.com/2026/11/23/amazon-decarts-ai-acquisition.html",
 "https://www.bloomberg.com/news/articles/2026-11-22/stock-traders-brace-for-more-volatility-after-tech-driven-rout",
@@ -499,7 +493,13 @@
 "https://www.datacenterdynamics.com/en/news/rocket-firm-blue-origin-closes-10bn-funding-round/",
 "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
 "https://www.ft.com/content/e067585f-172f-41df-9175-4821b3e83215?syn-25a6b1a6=1",
-"https://www.bloomberg.com/news/articles/2026-12-22/investors-see-ai-capex-peaking-by-2028-barclays-survey-shows"
+"https://www.bloomberg.com/news/articles/2026-12-22/investors-see-ai-capex-peaking-by-2028-barclays-survey-shows",
+"https://www.bloomberg.com/news/videos/2026-12-22/bloomberg-brief-12-22-2026-video",
+"https://www.bloomberg.com/news/videos/2026-12-22/bloomberg-surveillance-12-222026-video",
+"https://www.datacenterdynamics.com/en/news/uk-government-could-pause-post-2030-grid-connection-offers-threatening-data-center-development-report/",
+"https://www.datacenterdynamics.com/en/news/nebius-signs-778m-gpu-deal-with-state-of-israel/",
+"https://www.bloomberg.com/news/articles/2026-12-22/mexico-aims-to-keep-taiwan-servers-from-inflating-its-us-trade-surplus",
+"https://www.cnbc.com/2026/12/22/chip-export-controls-china.html"
 ],
-"updated": "2026-12-22T15:38:58+00:00"
+"updated": "2026-12-22T21:16:02+00:00"
 }
