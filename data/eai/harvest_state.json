@@ -321,7 +321,7 @@
         "2025Q3": "collected",
         "2025Q2": "collected",
         "2025Q1": "collected",
-        "2026Q2": "empty"
+        "2026Q2": "collected"
       }
     },
     "MCD": {
@@ -2500,7 +2500,19 @@
       "skipped": 239,
       "budget_exhausted": false,
       "worklist_done": true
+    },
+    {
+      "run": "2026-12-24T23:19:04Z",
+      "requests_used": 1,
+      "collected": [
+        "HD_2026Q2"
+      ],
+      "empty": [],
+      "errors": [],
+      "skipped": 239,
+      "budget_exhausted": false,
+      "worklist_done": true
     }
   ],
-  "updated": "2026-12-23T23:37:08Z"
+  "updated": "2026-12-24T23:19:04Z"
 }
