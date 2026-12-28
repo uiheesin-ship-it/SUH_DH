@@ -1,0 +1,67 @@
+name: Fetch US market width
+
+# 시장 폭 탐색기 수집 → data/width.json.
+#
+# 평일 장 마감 뒤 하루 한 번. 두 번째 크론은 예비다 — 깃허브가 예약 실행을 빼먹거나
+# 몇 시간씩 미루는 일이 잦아서 둔다. 첫 실행이 성공했으면 지수만 확인하고 바로
+# 끝난다(이미 최신). 시크릿은 필요 없다(Yahoo · Nasdaq 공개 데이터만 읽는다).
+on:
+  schedule:
+    - cron: "50 21 * * 1-5"   # 뉴욕 마감 50분~1시간 50분 뒤 = 한국 06:50
+    - cron: "20 1 * * 2-6"    # 예비 = 한국 10:20
+  # 계산 코드를 고치면 그 정의로 한 번 다시 돌린다. 처음 배포될 때도 이걸로 채워진다.
+  push:
+    branches: ["claude/funny-carson-ent3s7", "claude/affectionate-sagan-lk0zhd"]
+    paths:
+      - "app/width.py"
+      - "tools/width_us.py"
+      - ".github/workflows/width.yml"
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: "쌓아 둔 과거 값을 버리고 처음부터 다시 계산"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: width-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # 예약 실행은 기본 브랜치(배포본과 raw 경로가 보는 곳)에서 돈다.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install --quiet yfinance pandas numpy curl_cffi
+      - name: Fetch width
+        run: >-
+          python tools/width_us.py
+          ${{ github.event_name != 'schedule' && '--force' || '' }}
+          ${{ inputs.rebuild && '--rebuild' || '' }}
+      - name: Commit JSON
+        run: |
+          git add data/width.json data/width_universe.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(width): refresh US market width"
+          # 다른 워크플로도 같은 브랜치에 커밋한다. 밀리면 그 위에 얹어 다시 올린다.
+          # --autostash: 수집 중 다른 추적 파일이 바뀌어 있어도 rebase 가 멈추지 않게.
+          for i in 1 2 3 4 5; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            sleep 3
+          done
+          echo "push 를 5번 실패했습니다." && exit 1

@@ -29,6 +29,7 @@ import urllib.request
 # api.nasdaq.com screener. tableonly=true + limit=0 + download=true returns every
 # listed row in one shot (no pagination). assetclass picks stocks vs ETFs.
 _BASE = "https://api.nasdaq.com/api/screener/{kind}?tableonly=true&limit=0&download=true"
+_NDX_URL = "https://api.nasdaq.com/api/quote/list-type/nasdaq100"
 _HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
     "Accept": "application/json",
@@ -116,29 +117,47 @@ def _map_row(r: dict, *, is_etf: bool) -> dict | None:
     }
 
 
+def _get_payload(url: str) -> tuple[dict | None, str | None]:
+    """GET one api.nasdaq.com JSON document with retries → (payload, error name)."""
+    err = None
+    for attempt in range(_RETRIES):
+        try:
+            req = urllib.request.Request(url, headers=_HEADERS)
+            with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
+                return _json.loads(resp.read().decode("utf-8", "replace")), None
+        except Exception as e:
+            err = type(e).__name__
+            if attempt < _RETRIES - 1:
+                time.sleep(2 * (attempt + 1))   # 2s, 4s
+    return None, err
+
+
+def fetch_rows(kind: str = "stocks") -> tuple[list[dict], str | None]:
+    """The screener's RAW rows for ``kind`` plus an error name (None when the call
+    itself succeeded). For callers that need every listing with its original
+    symbol/name (market width counts class shares like BRK/B, which ``fetch``
+    drops)."""
+    payload, err = _get_payload(_BASE.format(kind=kind))
+    return (_rows_from_payload(payload) if payload else []), err
+
+
+def fetch_nasdaq100() -> list[str]:
+    """Current Nasdaq-100 constituents (Nasdaq's own list), [] on any failure."""
+    payload, err = _get_payload(_NDX_URL)
+    rows = _rows_from_payload(payload) if payload else []
+    syms = sorted({(r.get("symbol") or "").strip().upper() for r in rows} - {""})
+    print(f"  nasdaq_universe.fetch_nasdaq100: {'error=' + err if err else 'ok'} "
+          f"symbols={len(syms)}")
+    return syms
+
+
 def fetch(kind: str = "stocks") -> list[dict]:
     """Fetch the Nasdaq screener for ``kind`` ("stocks" or "etf") and return a
     list of candidate dicts. Returns [] on any failure (blocked/throttled/parse),
     so the caller falls through to the snapshot/bootstrap tiers.
     """
     kind = "etf" if str(kind).lower() in ("etf", "etfs") else "stocks"
-    url = _BASE.format(kind=kind)
-    payload = None
-    err = None
-    for attempt in range(_RETRIES):
-        try:
-            req = urllib.request.Request(url, headers=_HEADERS)
-            with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
-                payload = _json.loads(resp.read().decode("utf-8", "replace"))
-            err = None
-            break
-        except Exception as e:
-            payload = None
-            err = type(e).__name__
-            if attempt < _RETRIES - 1:
-                time.sleep(2 * (attempt + 1))   # 2s, 4s
-
-    rows_raw = _rows_from_payload(payload) if payload else []
+    rows_raw, err = fetch_rows(kind)
     is_etf = (kind == "etf")
     out: list[dict] = []
     seen: set[str] = set()

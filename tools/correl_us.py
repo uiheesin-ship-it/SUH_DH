@@ -218,14 +218,14 @@ def universe_rows() -> list[dict]:
 
 
 # ------------------------------------------------------------ 2. 가격 수신
-def _download_once(chunk: list[str], period: str):
+def _download_once(chunk: list[str], period: str, auto_adjust: bool = True):
     """한 배치. (close_df, volume_df) 또는 실패 시 (None, None)."""
     import pandas as pd
     import yfinance as yf
 
     try:
         df = yf.download(chunk, period=period, interval="1d",
-                         auto_adjust=True, progress=False, threads=True)
+                         auto_adjust=auto_adjust, progress=False, threads=True)
     except Exception as e:  # noqa: BLE001
         log(f"    배치 실패: {e}")
         return None, None
@@ -240,8 +240,11 @@ def _download_once(chunk: list[str], period: str):
     return c, v
 
 
-def download(symbols: list[str], period: str = PERIOD):
+def download(symbols: list[str], period: str = PERIOD, auto_adjust: bool = True):
     """종가·거래대금 표를 배치로 받아 합친다. (close_df, dollar_vol_df)
+
+    ``auto_adjust=False`` 면 배당은 되돌리지 않고 분할만 조정한 종가다 — 차트에
+    보이는 값이라 이평선 위/아래를 셀 때 쓴다(tools/width_us.py).
 
     레이트 리밋은 일시적이므로 한 번 실패한 티커를 버리지 않고 라운드를 거듭해
     다시 받는다. yfinance 는 실패해도 예외를 던지지 않고 그 티커의 열을 비워
@@ -261,7 +264,7 @@ def download(symbols: list[str], period: str = PERIOD):
         failed: list[str] = []
         for i in range(0, len(pending), BATCH):
             chunk = pending[i:i + BATCH]
-            c, v = _download_once(chunk, period)
+            c, v = _download_once(chunk, period, auto_adjust)
             if c is None:
                 failed += chunk
                 time.sleep(wait)
