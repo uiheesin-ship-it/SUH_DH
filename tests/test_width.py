@@ -273,3 +273,29 @@ def test_collector_stops_without_any_list(collector):
     collector["lists"] = {**collector["lists"], "all": []}
     with pytest.raises(width_us.Bail, match="all"):
         width_us.main()
+
+
+# ---------------------------------------------------------------- 화면 연결
+def test_api_serves_the_snapshot_and_explains_when_missing(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client = TestClient(app)
+    monkeypatch.delenv("SUH_DH_DEMO", raising=False)
+    monkeypatch.setattr(width, "DATA_FILE", str(tmp_path / "none.json"))
+    res = client.get("/api/width")
+    assert res.status_code == 503 and "width 워크플로" in res.json()["error"]
+
+    monkeypatch.setenv("SUH_DH_DEMO", "1")
+    demo = client.get("/api/width").json()
+    assert demo["demo"] is True
+    assert set(demo["universes"]) == {k for k, _ in width.UNIVERSES}
+
+
+def test_committed_snapshot_matches_the_current_format():
+    """화면은 이 파일을 그대로 그린다 — 정의를 바꾸고 다시 안 만들면 여기서 잡힌다."""
+    data = width.load(str(ROOT / "data" / "width.json"))
+    assert data["schema"] == width.SCHEMA and data["demo"] is False
+    for uni in data["universes"].values():
+        assert all(len(uni[f]) == len(data["dates"]) for f in width.FIELDS)

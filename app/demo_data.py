@@ -415,3 +415,24 @@ def demo_correl(n_per_theme: int = 14) -> dict:
         "market_returns": encode_returns(mkt_r[None, -days:]),
         "returns": encode_returns(R[:, -days:]),
     }
+
+
+# --- 시장 폭 탐색기 --------------------------------------------------------
+def demo_width(tickers: int = 400, days: int = 420) -> dict:
+    """합성 종가를 실제 계산 함수에 태운 스냅샷(네트워크 없이 화면 확인용)."""
+    import numpy as np
+    import pandas as pd
+
+    from . import width
+
+    rng = np.random.default_rng(7)
+    index = pd.bdate_range(end=datetime.now(timezone.utc).date() - timedelta(days=1), periods=days)
+    market = rng.normal(.0004, .008, days) + .003 * np.sin(np.arange(days) / 18)
+    beta = rng.uniform(.4, 1.8, tickers)
+    walk = np.cumsum(market[:, None] * beta + rng.normal(0, .018, (days, tickers)), axis=0)
+    close = pd.DataFrame(50 * np.exp(walk), index=index, columns=[f"D{i}" for i in range(tickers)])
+    size = {"all": tickers, "spx": 100, "ndq": 250, "ndx": 40}
+    closes = {k: close.iloc[:, :size[k]] for k, _ in width.UNIVERSES}
+    idx = pd.DataFrame({sym: 5000 * (k + 1) * np.exp(np.cumsum(market * (.8 + .15 * k)))
+                        for k, (sym, _) in enumerate(width.INDICES)}, index=index)
+    return {**width.snapshot(closes, idx), "updated": width.utcnow(), "demo": True}

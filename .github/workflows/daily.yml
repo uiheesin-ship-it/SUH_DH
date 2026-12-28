@@ -81,6 +81,9 @@ on:
       # reads them via raw, so those daily commits must not loop the build.
       - "data/breadth_us.json"
       - "data/breadth.json"
+      # 시장 폭 탐색기 스냅샷 — width.yml 이 평일마다 커밋하고 페이지는 raw 로 읽는다.
+      - "data/width.json"
+      - "data/width_universe.json"
       # 티커 상관 스냅샷 — correl.yml 이 주 3회 커밋하고 페이지는 raw 로 읽는다.
       - "data/correl.json"
 

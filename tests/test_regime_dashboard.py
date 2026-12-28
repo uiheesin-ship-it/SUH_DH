@@ -736,10 +736,11 @@ def test_hub_groups_analysis_tools_separately():
 
     html = (STATIC / "index.html").read_text(encoding="utf-8")
 
-    # 열 정의: 신고가 · 스크리너 · 분석Tool · 기타
+    # 열 정의: 시장 구조 · 스크리너 · 분석Tool · 기타
     groups = re.search(r"const GROUPS = \[(.*?)\];", html, re.S).group(1)
     keys = re.findall(r'key: "(\w+)"', groups)
-    assert keys == ["highs", "screener", "tool", "other"], keys
+    assert keys == ["structure", "screener", "tool", "other"], keys
+    assert '{ key: "structure", label: "시장 구조" }' in groups
     assert '{ key: "tool", label: "분석Tool" }' in groups
 
     # 카드별 소속
@@ -752,6 +753,8 @@ def test_hub_groups_analysis_tools_separately():
     for name in ("티커 상관관계", "실적 발표 전후 주가 반응", "미장 마켓 브레스",
                  "한국 실적 전후 주가", "한국 수주잔고"):
         assert cards[name] == "tool", f"{name} 은 분석Tool 이어야 합니다"
+    for name in ("미국 52주 신고가", "시장 폭 탐색기", "국장 52주 신고가", "국장 60일 신고가"):
+        assert cards[name] == "structure", f"{name} 은 시장 구조여야 합니다"
     for name in ("AI 투자 뉴스", "실적 컨콜 투자 테마"):
         assert cards[name] == "other", f"{name} 은 기타로 남아야 합니다"
 
@@ -760,7 +763,7 @@ def test_hub_groups_analysis_tools_separately():
     assert '<p class="col-empty">아직 없습니다</p>' in html
     assert ".col-empty" in (STATIC / "hub.css").read_text(encoding="utf-8")
     # 안내 문구도 같이 갱신
-    assert "신고가·스크리너·분석Tool·기타" in html
+    assert "시장 구조·스크리너·분석Tool·기타" in html
     assert "<code>tool</code>" in html
     # '분석Tool' 이 적어 둔 대로 보이도록 머리글 대문자 변환을 끈다
     css = (STATIC / "hub.css").read_text(encoding="utf-8")

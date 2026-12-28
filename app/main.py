@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import (__version__, backlog, breadth, buildinfo, charts, correl,
-               earnings, kr, krquarterly, news, quarterly, screener)
+               earnings, kr, krquarterly, news, quarterly, screener, width)
 from .base import get_screen as base_get_screen
 from .flat import get_screen as flat_get_screen
 from .turnaround import get_screen as turnaround_get_screen
@@ -315,6 +315,16 @@ def us_breadth():
             status_code=502,
             content={"error": "마켓 브레스 데이터를 불러오지 못했습니다.", "detail": str(e)},
         )
+
+
+@app.get("/api/width")
+def us_width():
+    """시장 폭 탐색기 스냅샷: 상승종목수 · 지수 이평 위치 · 이평선 위 종목 수.
+
+    수집은 tools/width_us.py(width.yml 워크플로)가 한다. 여기서는 읽기만 한다.
+    """
+    data = width.get_width()
+    return JSONResponse(status_code=503, content=data) if "error" in data else data
 
 
 @app.get("/api/correl")

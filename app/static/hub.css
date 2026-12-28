@@ -28,8 +28,8 @@ body {
 .market-us .col-head { border-left-color: var(--us); }
 .market-kr .col-head { border-left-color: var(--kr); }
 
-/* --- three category columns: 신고가 | 스크리너 | 기타 ---------------- */
-/* 신고가 · 스크리너 · 분석Tool · 기타 — 시장마다 네 열을 같은 자리에 둔다. */
+/* --- category columns ------------------------------------------------ */
+/* 시장 구조 · 스크리너 · 분석Tool · 기타 — 시장마다 네 열을 같은 자리에 둔다. */
 .cols { display: grid; grid-template-columns: repeat(4, 1fr);
         gap: 16px; align-items: start; }
 .col { min-width: 0; }

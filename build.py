@@ -207,7 +207,7 @@ def main() -> None:
     )
     # regime 은 다른 프로그램과 같은 구조(정적 UI + /api/regime/*)라, 정적 빌드에서는
     # SUH_DH_API_BASE 로 호스팅된 백엔드를 호출한다.
-    for program in ("highs", "news", "earnings", "kr", "base", "flat", "turnaround", "krhighs", "krhighs60", "krbase", "backlog", "breadth", "correl", "quarterly", "eai", "regime"):
+    for program in ("highs", "news", "earnings", "kr", "base", "flat", "turnaround", "krhighs", "krhighs60", "krbase", "backlog", "breadth", "width", "correl", "quarterly", "eai", "regime"):
         (SITE / program / "config.js").write_text(static_cfg, encoding="utf-8")
 
     # Optional: point the static earnings/kr pages at an always-on backend so
@@ -217,7 +217,7 @@ def main() -> None:
     if api_base:
         # highs: real-time refresh. earnings/kr: any-ticker. base: chart fallback
         # for setups whose chart wasn't pre-built on a fast (scan-skipped) build.
-        for program in ("earnings", "kr", "highs", "base", "flat", "turnaround", "krhighs", "krhighs60", "krbase", "backlog", "breadth", "correl", "quarterly", "eai", "regime"):
+        for program in ("earnings", "kr", "highs", "base", "flat", "turnaround", "krhighs", "krhighs60", "krbase", "backlog", "breadth", "width", "correl", "quarterly", "eai", "regime"):
             with (SITE / program / "config.js").open("a", encoding="utf-8") as f:
                 f.write(f'window.SUH_DH_API_BASE = "{api_base}";\n')
 
@@ -704,6 +704,15 @@ def main() -> None:
               f"종합 {comp.get('score')} {comp.get('regime') or '-'}) ...")
     except Exception as e:
         print(f"  breadth publish failed: {e}")
+
+    # 시장 폭 탐색기. 수집은 width.yml(tools/width_us.py)이 하고 data/width.json 을
+    # 커밋한다. 여기서는 커밋된 스냅샷을 배포본에 실어 나르기만 한다.
+    src = DATA / "width.json"
+    if src.exists():
+        shutil.copyfile(src, SITE / "data" / "width.json")
+        print(f"Publishing width ({src.stat().st_size / 1e3:.0f}KB) ...")
+    else:
+        print("  no data/width.json yet (run the width.yml workflow).")
 
     # US 52-week highs — DERIVED FROM THE BASE SCAN (Finviz-independent), then
     # enriched per-ticker with reasons + charts + true ATH. Finviz's "New High"

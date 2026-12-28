@@ -9,7 +9,7 @@
 <body>
   <header class="hub-top">
     <h1>📊 SUH_DH 대시보드</h1>
-    <p class="sub">시장(미장·국장) × 종류(신고가·스크리너·분석Tool·기타)로 정렬했습니다. 카드를 눌러 들어가세요.</p>
+    <p class="sub">시장(미장·국장) × 종류(시장 구조·스크리너·분석Tool·기타)로 정렬했습니다. 카드를 눌러 들어가세요.</p>
   </header>
 
   <main id="board"></main>
@@ -18,14 +18,14 @@
     새 프로그램을 추가하려면 <code>app/static/index.html</code> 의
     <code>APPS</code> 배열에 항목 하나만 추가하면 됩니다.
     <code>market</code>(<code>us</code>/<code>kr</code>/<code>both</code>)과
-    <code>group</code>(<code>highs</code>/<code>screener</code>/<code>tool</code>/<code>other</code>)으로 자리가 정해집니다.
+    <code>group</code>(<code>structure</code>/<code>screener</code>/<code>tool</code>/<code>other</code>)으로 자리가 정해집니다.
     <code>status: "hidden"</code> 으로 두면 카드만 감춰집니다(프로그램은 그대로 배포).
   </footer>
 
   <script>
     // 프로그램 레지스트리 — 새 프로그램은 여기 한 줄만 추가.
     //   market: "us"(미장) | "kr"(국장) | "both"(둘 다 — 두 줄에 같이 놓임)
-    //   group : "highs"(신고가) | "screener"(스크리너) | "other"(기타)
+    //   group : "structure"(시장 구조) | "screener"(스크리너) | "tool"(분석Tool) | "other"(기타)
     //   status: "ready"(정상) | "soon"(준비중 — 회색 카드) | "hidden"(허브에서 감춤)
     // market·group 두 값이 대시보드에서 카드가 놓일 칸(행 × 열)을 결정합니다.
     // "hidden" 은 카드만 안 보일 뿐 프로그램은 그대로 배포되므로 href 주소로
@@ -34,9 +34,17 @@
       {
         name: "미국 52주 신고가",
         emoji: "🇺🇸",
-        market: "us", group: "highs",
+        market: "us", group: "structure",
         desc: "미장 마감 후 52주 신고가 종목을 섹터·소섹터별, 시총순으로. 상승 이유(뉴스·실적)와 이평선 차트 포함.",
         href: "highs/",
+        status: "ready",
+      },
+      {
+        name: "시장 폭 탐색기",
+        emoji: "🌊",
+        market: "us", group: "structure",
+        desc: "지수가 아니라 몇 종목이 같이 가는지를 봅니다. 전체 상장종목의 상승 종목 수 추이, 주요 지수가 9·21·50·120일선 위인지와 며칠째인지, S&P500·나스닥에서 20·50·120일선 위에 있는 종목 수 추이. 누적 A/D 선과 52주 신고가·신저가 종목 수 포함.",
+        href: "width/",
         status: "ready",
       },
       {
@@ -122,7 +130,7 @@
       {
         name: "국장 52주 신고가",
         emoji: "🇰🇷",
-        market: "kr", group: "highs",
+        market: "kr", group: "structure",
         desc: "KOSPI·KOSDAQ 보통주 중 52주 신고가 종목을 섹터·시총순으로. 스팩·ETF·우선주 제외, 시총 1,500억원 이상. 이평선 차트 포함. (미장 신고가의 국장 버전)",
         href: "krhighs/",
         status: "ready",
@@ -130,7 +138,7 @@
       {
         name: "국장 60일 신고가",
         emoji: "📅",
-        market: "kr", group: "highs",
+        market: "kr", group: "structure",
         desc: "KOSPI·KOSDAQ 보통주 중 최근 60거래일(약 3개월) 신고가 종목을 섹터·시총순으로. 조건은 52주 버전과 동일(스팩·ETF·우선주 제외, 시총 1,500억원 이상), 기간만 60거래일. 이평선 차트 포함.",
         href: "krhighs60/",
         status: "ready",
@@ -167,7 +175,8 @@
       { key: "kr", label: "국장", emoji: "🇰🇷", note: "KR · KOSPI/KOSDAQ" },
     ];
     const GROUPS = [
-      { key: "highs", label: "신고가" },
+      // 시장 구조 = 종목 하나가 아니라 시장 전체의 모양(신고가 분포, 상승 종목 수, 이평 위 종목 수).
+      { key: "structure", label: "시장 구조" },
       { key: "screener", label: "스크리너" },
       // 분석Tool = 종목을 걸러 주는 게 아니라, 무언가를 재고 따져 보는 도구.
       { key: "tool", label: "분석Tool" },

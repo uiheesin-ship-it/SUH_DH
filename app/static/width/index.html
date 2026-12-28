@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시장 폭 탐색기 · SUH_DH</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <a href="../" class="home-link" title="대시보드 홈" aria-label="대시보드 홈">⌂</a>
+      <h1>🌊 시장 폭 탐색기</h1>
+      <span id="demo-badge" class="badge" hidden>DEMO 데이터</span>
+    </div>
+    <div class="controls">
+      <span id="status" class="status" role="status">불러오는 중…</span>
+      <button id="refresh-btn" type="button">새로고침</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="body" hidden>
+      <section class="tiles" id="tiles" aria-label="오늘 요약"></section>
+
+      <section>
+        <div class="sec-head">
+          <h2>주요 지수, 이평선 위인가</h2>
+          <div class="seg" id="ma-kind" role="group" aria-label="이평 종류">
+            <button type="button" data-v="sma">단순(SMA)</button>
+            <button type="button" data-v="ema">지수(EMA)</button>
+          </div>
+        </div>
+        <div class="panel table-wrap">
+          <table class="idx" id="idx"></table>
+        </div>
+        <p class="note">%는 이평선과의 거리, 일수는 지금 상태가 이어진 거래일입니다.
+          작은 막대는 최근 60거래일로, 위로 솟으면 이평선 위, 아래로 내려가면 아래였던 날입니다.</p>
+      </section>
+
+      <div class="filters" role="group" aria-label="차트 설정">
+        <div class="filter"><span>기간</span>
+          <div class="seg" id="range">
+            <button type="button" data-v="63">3개월</button>
+            <button type="button" data-v="126">6개월</button>
+            <button type="button" data-v="252">1년</button>
+            <button type="button" data-v="0">전체</button>
+          </div></div>
+        <div class="filter"><span>단위</span>
+          <div class="seg" id="unit">
+            <button type="button" data-v="count">종목 수</button>
+            <button type="button" data-v="pct">비율(%)</button>
+          </div></div>
+        <div class="filter"><span>나스닥 기준</span>
+          <div class="seg" id="nasdaq">
+            <button type="button" data-v="ndq">상장 전체</button>
+            <button type="button" data-v="ndx">나스닥 100</button>
+          </div></div>
+      </div>
+
+      <section>
+        <div class="sec-head"><h2>상승 종목 수</h2><span class="sub" id="adv-sub"></span></div>
+        <div class="panel chart" id="chart-adv"></div>
+      </section>
+
+      <section>
+        <div class="sec-head"><h2>이평선 위 종목 수</h2><span class="sub">20일선 · 50일선 · 120일선</span></div>
+        <div class="pair">
+          <div class="panel chart" id="chart-spx"></div>
+          <div class="panel chart" id="chart-ndq"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head"><h2>함께 볼 지표</h2><span class="sub">전체 상장 기준</span></div>
+        <div class="pair">
+          <div class="panel chart" id="chart-ad"></div>
+          <div class="panel chart" id="chart-hl"></div>
+        </div>
+      </section>
+
+      <details class="panel raw">
+        <summary>최근 30거래일 숫자로 보기</summary>
+        <div class="table-wrap"><table id="raw"></table></div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="footer" id="footer" hidden>
+    <p><b>전체 상장</b>은 NYSE·나스닥·AMEX의 보통주입니다(ADR·리츠 포함, ETF·우선주·워런트·스팩·폐쇄형 펀드 제외).
+      이평선과 신고가는 모두 종가 기준이고, 배당은 되돌리지 않고 분할만 조정한 가격이라 차트에서 보는 이평선과 같습니다.
+      상장한 지 오래되지 않아 해당 이평선이나 52주 기록이 없는 종목은 그 항목에서 뺍니다.</p>
+    <p><b>과거 구간 주의</b> — 처음 수집할 때 채운 과거 값은 지금도 상장돼 있는 종목으로만 센 것이라, 상장폐지된 종목이 빠져
+      당시보다 조금 좋게 보일 수 있습니다. 그 뒤로 쌓이는 날은 그날의 상장 종목으로 셉니다.</p>
+    <p>가격 Yahoo Finance, 상장 목록 Nasdaq. 평일 미국장 마감 뒤 한 번 갱신됩니다. 투자 판단의 근거가 아니라 참고용입니다.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="../shared/data-source.js"></script>
+  <script src="chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

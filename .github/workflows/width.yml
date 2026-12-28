@@ -11,7 +11,7 @@ on:
     - cron: "20 1 * * 2-6"    # 예비 = 한국 10:20
   # 계산 코드를 고치면 그 정의로 한 번 다시 돌린다. 처음 배포될 때도 이걸로 채워진다.
   push:
-    branches: ["claude/funny-carson-ent3s7", "claude/affectionate-sagan-lk0zhd"]
+    branches: ["claude/funny-carson-ent3s7"]
     paths:
       - "app/width.py"
       - "tools/width_us.py"

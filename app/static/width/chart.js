@@ -1,0 +1,207 @@
+"use strict";
+// 날짜축을 공유하는 SVG 차트. 단위가 다른 값은 한 좌표계에 겹치지 않고 위아래
+// 칸(panel)으로 나눈다 — 지수와 종목 수를 이중 y축으로 섞으면 두 선이 만나는
+// 점에 아무 의미가 없다. 대신 십자선이 모든 칸을 한 번에 지난다.
+//
+// drawChart(host, {
+//   title, dates,
+//   panels: [{ name, height, zero, max, format, ref: {value,label},
+//              series: [{ name, color, kind: "line"|"bar", values, faint }] }],
+//   tip: (i) => [{ name, color, text }],
+// })
+
+const NS = "http://www.w3.org/2000/svg";
+const PAD = { left: 56, right: 14, top: 8, bottom: 22, gap: 26 };
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function svg(tag, attrs = {}, text) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const has = (v) => v !== null && v !== undefined && Number.isFinite(v);
+
+// 1·2·2.5·5 계열의 깔끔한 눈금.
+function niceTicks(lo, hi, want) {
+  const raw = (hi - lo) / want;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw * 0.999);
+  const out = [];
+  for (let t = Math.ceil(lo / step - 1e-9) * step; t <= hi + step * 1e-6; t += step) {
+    out.push(Math.abs(t) < step * 1e-6 ? 0 : t);
+  }
+  return out;
+}
+
+function panelDomain(p) {
+  const vals = p.series.flatMap((s) => s.values.filter(has));
+  if (!vals.length) return null;
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (p.zero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  if (has(p.max)) hi = p.max;
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06;
+  return [p.zero && lo === 0 ? 0 : lo - pad, has(p.max) ? hi : hi + pad];
+}
+
+// 달이 바뀌는 첫 거래일에 눈금. 자리가 좁으면 한 달·두 달씩 건너뛴다.
+function monthTicks(dates, room) {
+  const firsts = [];
+  dates.forEach((d, i) => { if (i && d.slice(0, 7) !== dates[i - 1].slice(0, 7)) firsts.push(i); });
+  const every = Math.max(1, Math.ceil(firsts.length / Math.max(1, Math.floor(room / 52))));
+  return firsts.filter((_, k) => k % every === 0);
+}
+
+function drawChart(host, cfg) {
+  host._cfg = cfg;
+  if (!host._watch) {
+    host._watch = new ResizeObserver(() => {
+      if (host._cfg && Math.abs(host.clientWidth - host._w) > 1) drawChart(host, host._cfg);
+    });
+    host._watch.observe(host);
+  }
+  host._w = host.clientWidth;
+  host.textContent = "";
+
+  const { dates, panels } = cfg;
+  const n = dates.length;
+  const style = getComputedStyle(host);
+  const width = host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const plotW = width - PAD.left - PAD.right;
+
+  // 제목 + 범례(마지막 값을 같이 적어 색만으로 구분하지 않게 한다)
+  const head = el("div", { class: "chart-head" });
+  head.append(el("h3", {}, cfg.title));
+  const legend = el("ul", { class: "legend" });
+  for (const row of cfg.tip(n - 1)) {
+    const li = el("li");
+    if (row.color) li.append(key(row));
+    li.append(el("span", {}, row.name), el("b", {}, row.text));
+    legend.append(li);
+  }
+  head.append(legend);
+  host.append(head);
+
+  let y0 = PAD.top + 12;
+  const drawn = [];
+  const total = panels.reduce((a, p) => a + p.height + PAD.gap, 0) - PAD.gap + PAD.top + 12 + PAD.bottom;
+  const root = svg("svg", { width, height: total, viewBox: `0 0 ${width} ${total}`,
+    role: "img", tabindex: "0", "aria-label": `${cfg.title}. 좌우 화살표로 날짜를 옮깁니다.` });
+
+  const step = plotW / n;
+  const x = (i) => PAD.left + step * (i + 0.5);
+
+  for (const p of panels) {
+    root.append(svg("text", { x: PAD.left, y: y0 - 6, class: "panel-name" }, p.name));
+    const dom = panelDomain(p);
+    if (!dom) {
+      root.append(svg("text", { x: PAD.left + plotW / 2, y: y0 + p.height / 2, class: "empty" },
+        "이 기간에는 값이 없습니다"));
+      drawn.push(null); y0 += p.height + PAD.gap; continue;
+    }
+    const top = y0;
+    const y = (v) => top + p.height - ((v - dom[0]) / (dom[1] - dom[0])) * p.height;
+    for (const t of niceTicks(dom[0], dom[1], p.height > 120 ? 4 : 3)) {
+      root.append(svg("line", { x1: PAD.left, x2: PAD.left + plotW, y1: y(t), y2: y(t),
+        class: t === 0 && dom[0] < 0 ? "axis" : "grid" }));
+      root.append(svg("text", { x: PAD.left - 7, y: y(t) + 4, class: "ylab" }, p.format(t)));
+    }
+    if (p.ref && p.ref.value > dom[0] && p.ref.value < dom[1]) {
+      root.append(svg("line", { x1: PAD.left, x2: PAD.left + plotW, y1: y(p.ref.value),
+        y2: y(p.ref.value), class: "ref" }));
+      root.append(svg("text", { x: PAD.left + plotW, y: y(p.ref.value) - 5, class: "ref-lab" }, p.ref.label));
+    }
+    for (const s of p.series) {
+      if (s.kind === "bar") {
+        const w = Math.max(1, Math.min(24, step - (step > 6 ? 2 : step > 3 ? 1 : 0.3)));
+        let d = "";
+        s.values.forEach((v, i) => {
+          if (has(v) && v !== 0) d += `M${(x(i) - w / 2).toFixed(1)} ${y(0).toFixed(1)}V${y(v).toFixed(1)}h${w.toFixed(1)}V${y(0).toFixed(1)}Z`;
+        });
+        root.append(svg("path", { d, fill: s.color, "fill-opacity": s.faint ? 0.38 : 1 }));
+      } else {
+        let d = "", pen = false;
+        s.values.forEach((v, i) => {
+          if (!has(v)) { pen = false; return; }
+          d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true;
+        });
+        root.append(svg("path", { d, class: "line", stroke: s.color }));
+      }
+    }
+    drawn.push(y);
+    y0 += p.height + PAD.gap;
+  }
+
+  const bottom = y0 - PAD.gap;
+  for (const i of monthTicks(dates, plotW)) {
+    const [yy, mm] = dates[i].split("-");
+    root.append(svg("text", { x: x(i), y: bottom + 16, class: "xlab" },
+      mm === "01" ? `${yy}년` : `${+mm}월`));
+  }
+
+  // 십자선 + 툴팁
+  const cross = svg("g", { class: "cross", visibility: "hidden" });
+  const rule = svg("line", { y1: PAD.top + 12, y2: bottom });
+  cross.append(rule);
+  const dots = [];
+  panels.forEach((p, k) => p.series.forEach((s) => {
+    if (s.kind === "bar" || !drawn[k]) return;
+    const c = svg("circle", { r: 4.5, fill: s.color });
+    cross.append(c); dots.push([c, s, drawn[k]]);
+  }));
+  root.append(cross);
+  host.append(root);
+  const tip = el("div", { class: "tip", hidden: "" });
+  host.append(tip);
+
+  let at = n - 1;
+  function show(i) {
+    at = Math.max(0, Math.min(n - 1, i));
+    cross.setAttribute("visibility", "visible");
+    rule.setAttribute("x1", x(at)); rule.setAttribute("x2", x(at));
+    for (const [c, s, y] of dots) {
+      const v = s.values[at];
+      c.setAttribute("visibility", has(v) ? "inherit" : "hidden");
+      if (has(v)) { c.setAttribute("cx", x(at)); c.setAttribute("cy", y(v)); }
+    }
+    tip.textContent = "";
+    tip.append(el("div", { class: "tip-date" }, dates[at]));
+    for (const row of cfg.tip(at)) {
+      const line = el("div", { class: "tip-row" });
+      line.append(row.color ? key(row) : el("i"), el("b", {}, row.text), el("span", {}, row.name));
+      tip.append(line);
+    }
+    tip.hidden = false;
+    const left = root.offsetLeft + x(at);
+    const flip = left + tip.offsetWidth + 18 > host.clientWidth;
+    tip.style.left = `${Math.max(4, flip ? left - tip.offsetWidth - 12 : left + 12)}px`;
+    tip.style.top = `${root.offsetTop + PAD.top + 14}px`;
+  }
+  function hide() { cross.setAttribute("visibility", "hidden"); tip.hidden = true; }
+
+  root.addEventListener("pointermove", (e) => {
+    show(Math.floor((e.clientX - root.getBoundingClientRect().left - PAD.left) / step));
+  });
+  root.addEventListener("pointerleave", hide);
+  root.addEventListener("focus", () => { if (root.matches(":focus-visible")) show(at); });
+  root.addEventListener("blur", hide);
+  root.addEventListener("keydown", (e) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (move) { e.preventDefault(); show(at + move); }
+  });
+}
+
+function key(row) {
+  const i = el("i", { class: `key ${row.kind === "bar" ? "box" : ""}` });
+  i.style.background = row.color;
+  if (row.faint) i.style.opacity = 0.5;
+  return i;
+}
