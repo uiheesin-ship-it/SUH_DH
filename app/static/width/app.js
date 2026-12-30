@@ -10,8 +10,11 @@ const C = Object.fromEntries(["blue", "orange", "aqua", "red", "index"].map(
   (k) => [k, css.getPropertyValue(`--c-${k}`).trim()]));
 
 const WINDOWS = [[20, C.blue], [50, C.orange], [120, C.aqua]];
-// 이평선 위 종목 수 · A/D · 신고가는 한 줄에 하나씩 크게 그린다(칸 높이, px).
-const BIG = matchMedia("(max-width: 560px)").matches ? { index: 100, main: 240 } : { index: 150, main: 360 };
+// 칸 높이(px). 지수의 오르내림이 납작해지지 않게 지수 칸을 크게 잡고, 차트 하나가 한
+// 화면에 들어오도록 종목 수 칸과 overlap 만큼 겹친다.
+const PHONE = matchMedia("(max-width: 560px)").matches;
+const BIG = PHONE ? { index: 180, main: 240, overlap: 50 } : { index: 310, main: 360, overlap: 90 };
+const SMALL = PHONE ? { index: 150, main: 180, overlap: 40 } : { index: 220, main: 230, overlap: 60 };
 let DATA = null;
 const VIEW = { "ma-kind": "sma", range: "504", unit: "count", "ma-line": "all", nasdaq: "ndq" };
 
@@ -21,7 +24,6 @@ const pct = (v, d = 0) => (has(v) ? `${v.toFixed(d)}%` : "—");
 const signedPct = (v, d = 1) => (has(v) ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%` : "—");
 const share = (a, n) => (has(a) && n ? (a / n) * 100 : null);
 const level = (v) => (has(v) ? v.toLocaleString("en-US", { maximumFractionDigits: v < 1000 ? 2 : 0 }) : "—");
-const last = (arr) => arr[arr.length - 1];
 
 // ---------------------------------------------------------------- 요약
 function tile(label, value, unit, sub, meter) {
@@ -128,10 +130,10 @@ function average(arr, w) {
   });
 }
 
-function indexPanel(symbol, s, height = BIG.index) {
+function indexPanel(symbol, s, size = BIG) {
   const idx = DATA.indices.find((i) => i.symbol === symbol);
   return { label: idx.label, values: s.cut(idx.close),
-    panel: { name: idx.label, height, format: (v) => v.toLocaleString("en-US"),
+    panel: { name: idx.label, height: size.index, right: true, format: (v) => v.toLocaleString("en-US"),
       series: [{ kind: "line", color: C.index, values: s.cut(idx.close) }] } };
 }
 
@@ -141,13 +143,13 @@ function renderAdvancers(s) {
   const rate = u.adv.map((a, i) => share(a, total[i]));
   const full = asPct ? rate : u.adv;
   const daily = s.cut(full), avg = s.cut(average(full, 10));
-  const idx = indexPanel("^GSPC", s, 84);
+  const idx = indexPanel("^GSPC", s, SMALL);
   const f = asPct ? (v) => pct(v, 1) : int;
   $("#adv-sub").textContent = `전체 상장 ${int(last(total))}종목`;
   drawChart($("#chart-adv"), {
     title: asPct ? "그날 오른 종목의 비율" : "그날 오른 종목 수", dates: s.dates,
     panels: [idx.panel, {
-      name: asPct ? "상승 비율" : "상승 종목 수", height: 210, zero: true, max: asPct ? 100 : null,
+      name: asPct ? "상승 비율" : "상승 종목 수", height: SMALL.main, overlap: SMALL.overlap, zero: true, max: asPct ? 100 : null,
       format: asPct ? (v) => `${v}%` : int,
       ref: asPct ? { value: 50, label: "절반 50%" } : null,
       series: [{ kind: "bar", color: C.blue, faint: true, values: daily },
@@ -169,7 +171,7 @@ function renderAbove(host, key, symbol, s) {
   drawChart(host, {
     title: `${u.label} (${int(last(u.n20))}종목)`, dates: s.dates,
     panels: [idx.panel, {
-      name: asPct ? "이평선 위 비율" : "이평선 위 종목 수", height: BIG.main, zero: true, max: asPct ? 100 : null,
+      name: asPct ? "이평선 위 비율" : "이평선 위 종목 수", height: BIG.main, overlap: BIG.overlap, zero: true, max: asPct ? 100 : null,
       format: asPct ? (v) => `${v}%` : int,
       ref: asPct ? { value: 50, label: "절반 50%" } : null,
       series: shown.map(([w, color]) => ({ kind: "line", color, values: (asPct ? rate : count)[w] })) }],
@@ -188,7 +190,7 @@ function renderAdLine(s) {
   const line = net.map((v, i) => (i === 0 ? 0 : has(v) ? (sum += v) : null));
   drawChart($("#chart-ad"), {
     title: "누적 A/D 선", dates: s.dates,
-    panels: [idx.panel, { name: "(상승 − 하락) 누적, 기간 첫날 = 0", height: BIG.main, zero: true, format: int,
+    panels: [idx.panel, { name: "기간 첫날 = 0", height: BIG.main, overlap: BIG.overlap, zero: true, format: int,
       series: [{ kind: "line", color: C.blue, values: line }] }],
     tip: (i) => [
       { name: "누적", color: C.blue, text: signed(line[i]) },
@@ -202,7 +204,7 @@ function renderHighLow(s) {
   const nh = s.cut(u.nh), nl = s.cut(u.nl);
   drawChart($("#chart-hl"), {
     title: "52주 신고가 · 신저가 종목 수", dates: s.dates,
-    panels: [idx.panel, { name: "신고가(위) · 신저가(아래)", height: BIG.main, zero: true,
+    panels: [idx.panel, { name: "신고가(위) · 신저가(아래)", height: BIG.main, overlap: BIG.overlap, zero: true,
       format: (v) => int(Math.abs(v)),
       series: [{ kind: "bar", color: C.blue, values: nh },
                { kind: "bar", color: C.red, values: nl.map((v) => (has(v) ? -v : null)) }] }],
