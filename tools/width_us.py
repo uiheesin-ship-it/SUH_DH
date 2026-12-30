@@ -6,7 +6,7 @@
                 빌드가 커밋해 두는 data/us_exchanges.json, S&P 500 은 공개 CSV,
                 나스닥 100 은 나스닥이 내는 구성종목 목록을 쓴다.
                 원천이 막히면 지난번 목록(data/width_universe.json)을 재사용한다.
-  2. 가격     : 2년치 종가를 배치로 받는다(correl 수집기의 재시도 로직 재사용).
+  2. 가격     : 평소 2년치, 과거를 채울 때는 10년치 종가를 배치로 받는다(correl 수집기의 재시도 로직 재사용).
                 배당은 되돌리지 않고 분할만 조정한 종가 — 차트에서 보는 이평과 같다.
   3. 계산     : app/width.py 의 순수 함수.
   4. 저장     : 예전에 센 값은 지키고 최근 10거래일만 새로 센다.
@@ -40,7 +40,10 @@ OUT = ROOT / "data" / "width.json"
 UNIVERSE_CACHE = ROOT / "data" / "width_universe.json"
 EXCHANGES = ROOT / "data" / "us_exchanges.json"
 
-PERIOD = "2y"
+PERIOD = "2y"                      # 평소: 최근 10거래일을 다시 세는 데 필요한 만큼(52주 + 여유)
+# 과거를 채울 때. 보관은 5년이지만, 맨 앞 날짜부터 120일선과 52주 신고가가 있으려면
+# 그보다 앞선 가격이 필요하다(야후 기간 옵션은 5y 다음이 10y 다).
+BACKFILL_PERIOD = "10y"
 # 목록이 이보다 짧으면 원천이 막혔거나 잘린 것이다. 정상값은 전체 5천여 ·
 # 나스닥 3천여 · S&P 500 503 · 나스닥 100 101 안팎.
 MIN_SIZE = {"all": 3500, "spx": 480, "ndq": 1800, "ndx": 95}
@@ -98,9 +101,9 @@ def universe_lists() -> dict[str, list[str]]:
 
 
 # ---------------------------------------------------------------- 2. 가격
-def index_closes(now_et: datetime):
+def index_closes(now_et: datetime, period: str):
     """지수 종가 표. S&P 500 이 없으면 거래일을 정할 수 없어 중단한다."""
-    close, _ = download([s for s, _ in width.INDICES], PERIOD, auto_adjust=False)
+    close, _ = download([s for s, _ in width.INDICES], period, auto_adjust=False)
     if close is None or "^GSPC" not in close.columns:
         raise Bail("S&P 500 지수를 못 받아 거래일을 정할 수 없습니다.")
     close = close.loc[close["^GSPC"].notna()]
@@ -127,11 +130,14 @@ def main() -> None:
     now_et = datetime.now(ZoneInfo("America/New_York"))
     old = None if rebuild else width.load(str(OUT))
 
-    log("지수 받는 중 ...")
-    idx = index_closes(now_et)
+    backfill = width.needs_backfill(old)
+    period = BACKFILL_PERIOD if backfill else PERIOD
+
+    log(f"지수 받는 중 ({period}) ...")
+    idx = index_closes(now_et, period)
     session = str(idx.index[-1].date())
     log(f"  마지막 마감 거래일 {session}")
-    if old and not force and old.get("schema") == width.SCHEMA and old["asof"] >= session:
+    if not backfill and not force and old["asof"] >= session:
         log("이미 최신입니다. 수집하지 않습니다.")
         return
 
@@ -139,8 +145,8 @@ def main() -> None:
     lists = universe_lists()
     symbols = sorted(set().union(*lists.values()) | {"SPY"})   # SPY 는 수신 점검용
 
-    log(f"가격 받는 중 ({len(symbols)}종목, {PERIOD}) ...")
-    close, _ = download(symbols, PERIOD, auto_adjust=False)
+    log(f"가격 받는 중 ({len(symbols)}종목, {period}) ...")
+    close, _ = download(symbols, period, auto_adjust=False)
     if close is None or close.empty:
         raise Bail("가격을 하나도 받지 못했습니다.")
     check_received(close, lists)

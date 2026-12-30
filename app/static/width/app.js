@@ -10,8 +10,10 @@ const C = Object.fromEntries(["blue", "orange", "aqua", "red", "index"].map(
   (k) => [k, css.getPropertyValue(`--c-${k}`).trim()]));
 
 const WINDOWS = [[20, C.blue], [50, C.orange], [120, C.aqua]];
+// 이평선 위 종목 수 · A/D · 신고가는 한 줄에 하나씩 크게 그린다(칸 높이, px).
+const BIG = matchMedia("(max-width: 560px)").matches ? { index: 100, main: 240 } : { index: 150, main: 360 };
 let DATA = null;
-const VIEW = { "ma-kind": "sma", range: "126", unit: "count", nasdaq: "ndq" };
+const VIEW = { "ma-kind": "sma", range: "504", unit: "count", nasdaq: "ndq" };
 
 const int = (v) => (has(v) ? Math.round(v).toLocaleString("en-US") : "—");
 const signed = (v) => (has(v) ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${int(Math.abs(v))}` : "—");
@@ -126,10 +128,10 @@ function average(arr, w) {
   });
 }
 
-function indexPanel(symbol, s) {
+function indexPanel(symbol, s, height = BIG.index) {
   const idx = DATA.indices.find((i) => i.symbol === symbol);
   return { label: idx.label, values: s.cut(idx.close),
-    panel: { name: idx.label, height: 84, format: (v) => v.toLocaleString("en-US"),
+    panel: { name: idx.label, height, format: (v) => v.toLocaleString("en-US"),
       series: [{ kind: "line", color: C.index, values: s.cut(idx.close) }] } };
 }
 
@@ -139,7 +141,7 @@ function renderAdvancers(s) {
   const rate = u.adv.map((a, i) => share(a, total[i]));
   const full = asPct ? rate : u.adv;
   const daily = s.cut(full), avg = s.cut(average(full, 10));
-  const idx = indexPanel("^GSPC", s);
+  const idx = indexPanel("^GSPC", s, 84);
   const f = asPct ? (v) => pct(v, 1) : int;
   $("#adv-sub").textContent = `전체 상장 ${int(last(total))}종목`;
   drawChart($("#chart-adv"), {
@@ -166,7 +168,7 @@ function renderAbove(host, key, symbol, s) {
   drawChart(host, {
     title: `${u.label} (${int(last(u.n20))}종목)`, dates: s.dates,
     panels: [idx.panel, {
-      name: asPct ? "이평선 위 비율" : "이평선 위 종목 수", height: 210, zero: true, max: asPct ? 100 : null,
+      name: asPct ? "이평선 위 비율" : "이평선 위 종목 수", height: BIG.main, zero: true, max: asPct ? 100 : null,
       format: asPct ? (v) => `${v}%` : int,
       ref: asPct ? { value: 50, label: "절반 50%" } : null,
       series: WINDOWS.map(([w, color]) => ({ kind: "line", color, values: (asPct ? rate : count)[w] })) }],
@@ -185,7 +187,7 @@ function renderAdLine(s) {
   const line = net.map((v, i) => (i === 0 ? 0 : has(v) ? (sum += v) : null));
   drawChart($("#chart-ad"), {
     title: "누적 A/D 선", dates: s.dates,
-    panels: [idx.panel, { name: "(상승 − 하락) 누적, 기간 첫날 = 0", height: 170, zero: true, format: int,
+    panels: [idx.panel, { name: "(상승 − 하락) 누적, 기간 첫날 = 0", height: BIG.main, zero: true, format: int,
       series: [{ kind: "line", color: C.blue, values: line }] }],
     tip: (i) => [
       { name: "누적", color: C.blue, text: signed(line[i]) },
@@ -199,7 +201,7 @@ function renderHighLow(s) {
   const nh = s.cut(u.nh), nl = s.cut(u.nl);
   drawChart($("#chart-hl"), {
     title: "52주 신고가 · 신저가 종목 수", dates: s.dates,
-    panels: [idx.panel, { name: "신고가(위) · 신저가(아래)", height: 170, zero: true,
+    panels: [idx.panel, { name: "신고가(위) · 신저가(아래)", height: BIG.main, zero: true,
       format: (v) => int(Math.abs(v)),
       series: [{ kind: "bar", color: C.blue, values: nh },
                { kind: "bar", color: C.red, values: nl.map((v) => (has(v) ? -v : null)) }] }],

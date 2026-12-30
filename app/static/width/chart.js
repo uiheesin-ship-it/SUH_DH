@@ -11,7 +11,7 @@
 // })
 
 const NS = "http://www.w3.org/2000/svg";
-const PAD = { left: 56, right: 14, top: 8, bottom: 22, gap: 26 };
+const PAD = { left: 64, right: 14, top: 8, bottom: 22, gap: 26 };
 
 function el(tag, attrs = {}, text) {
   const node = document.createElement(tag);
@@ -52,12 +52,14 @@ function panelDomain(p) {
   return [p.zero && lo === 0 ? 0 : lo - pad, has(p.max) ? hi : hi + pad];
 }
 
-// 달이 바뀌는 첫 거래일에 눈금. 자리가 좁으면 한 달·두 달씩 건너뛴다.
+// 달이 바뀌는 첫 거래일에 눈금. 자리가 좁으면 달력에 맞춰 건너뛴다(1·4·7·10월처럼).
+// 순서대로 몇 개씩 건너뛰면 1월이 빠져 연도가 한 번도 안 나올 수 있다.
 function monthTicks(dates, room) {
   const firsts = [];
   dates.forEach((d, i) => { if (i && d.slice(0, 7) !== dates[i - 1].slice(0, 7)) firsts.push(i); });
-  const every = Math.max(1, Math.ceil(firsts.length / Math.max(1, Math.floor(room / 52))));
-  return firsts.filter((_, k) => k % every === 0);
+  const fit = Math.max(1, Math.floor(room / 52));
+  const every = [1, 2, 3, 6, 12].find((m) => firsts.length / m <= fit) || 12;
+  return firsts.filter((i) => (+dates[i].slice(5, 7) - 1) % every === 0);
 }
 
 function drawChart(host, cfg) {
@@ -99,6 +101,10 @@ function drawChart(host, cfg) {
   const step = plotW / n;
   const x = (i) => PAD.left + step * (i + 0.5);
 
+  // 해가 바뀌는 자리는 모든 칸을 지나는 옅은 세로선으로 이어 긴 기간에서도 연도를 짚게 한다.
+  const yearLines = svg("g");
+  root.append(yearLines);
+
   for (const p of panels) {
     root.append(svg("text", { x: PAD.left, y: y0 - 6, class: "panel-name" }, p.name));
     const dom = panelDomain(p);
@@ -109,7 +115,7 @@ function drawChart(host, cfg) {
     }
     const top = y0;
     const y = (v) => top + p.height - ((v - dom[0]) / (dom[1] - dom[0])) * p.height;
-    for (const t of niceTicks(dom[0], dom[1], p.height > 120 ? 4 : 3)) {
+    for (const t of niceTicks(dom[0], dom[1], Math.max(3, Math.round(p.height / 60)))) {
       root.append(svg("line", { x1: PAD.left, x2: PAD.left + plotW, y1: y(t), y2: y(t),
         class: t === 0 && dom[0] < 0 ? "axis" : "grid" }));
       root.append(svg("text", { x: PAD.left - 7, y: y(t) + 4, class: "ylab" }, p.format(t)));
@@ -143,6 +149,7 @@ function drawChart(host, cfg) {
   const bottom = y0 - PAD.gap;
   for (const i of monthTicks(dates, plotW)) {
     const [yy, mm] = dates[i].split("-");
+    if (mm === "01") yearLines.append(svg("line", { x1: x(i), x2: x(i), y1: PAD.top + 12, y2: bottom, class: "year" }));
     root.append(svg("text", { x: x(i), y: bottom + 16, class: "xlab" },
       mm === "01" ? `${yy}년` : `${+mm}월`));
   }

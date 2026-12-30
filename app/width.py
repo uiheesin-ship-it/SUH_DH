@@ -36,7 +36,7 @@ INDEX_WINDOWS = (9, 21, 50, 120)   # 지수 이평
 HIGH_LOW_WINDOW = 252              # 52주 ≈ 252거래일
 STRIP_DAYS = 60                    # 지수 표의 위/아래 띠 길이
 
-MAX_DAYS = 504                     # 보관 거래일(약 2년)
+MAX_DAYS = 1260                    # 보관 거래일(약 5년)
 # 최근 며칠은 매번 새로 계산하고, 그보다 오래된 날은 처음 센 값을 지킨다.
 # 가격은 오늘 상장된 종목 것만 받을 수 있어서, 매번 전부 다시 세면 상장폐지된
 # 종목이 과거에서도 사라진다(생존편향). 그날 센 값을 남겨 두면 앞으로 쌓이는
@@ -241,10 +241,21 @@ def snapshot(closes: dict, index_close) -> dict:
             "universes": universes, "indices": indices}
 
 
+def needs_backfill(old: dict | None) -> bool:
+    """과거를 처음부터 길게 받아야 하나 — 쌓인 기간이 보관 기간보다 많이 짧을 때."""
+    if not old or old.get("schema") != SCHEMA:
+        return True
+    return len(old.get("dates") or []) < MAX_DAYS * 0.95
+
+
 def merge_history(old: dict | None, new: dict) -> dict:
-    """예전에 센 값과 이번에 센 값을 이어 붙인다(REFRESH_DAYS 주석 참고)."""
+    """예전에 센 값과 이번에 센 값을 이어 붙인다(REFRESH_DAYS 주석 참고).
+
+    예전 값이 비어 있는 날(그때는 이평이나 52주 기록이 없던 구간)은 새로 센 값으로
+    채운다. 결과는 최근 MAX_DAYS 거래일로 자른다.
+    """
     if not old or old.get("schema") != new["schema"] or not old.get("dates"):
-        return new
+        old = {"dates": []}
     keep_before = new["dates"][-REFRESH_DAYS:][0]
     dates = sorted(set(old["dates"]) | set(new["dates"]))[-MAX_DAYS:]
     old_at = {d: i for i, d in enumerate(old["dates"])}

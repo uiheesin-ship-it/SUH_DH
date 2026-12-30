@@ -36,7 +36,7 @@ body {
 #refresh-btn:hover { border-color: var(--accent); }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #7c2d12; color: #fed7aa; }
 
-#content { max-width: 1180px; margin: 0 auto; padding: 20px 20px 32px; }
+#content { max-width: 1720px; margin: 0 auto; padding: 20px 20px 32px; }
 .error { color: #fca5a5; text-align: center; padding: 32px 8px; }
 section { margin-bottom: 28px; }
 .sec-head { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin: 0 0 10px; }
@@ -58,7 +58,11 @@ section { margin-bottom: 28px; }
 .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); font-weight: 700; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .seg button:focus-visible { outline-offset: -2px; }
-.filters { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0 0 18px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0 -20px 14px; padding: 10px 20px; }
+/* 차트가 한 화면씩 차지하므로, 내려가서도 기간을 바꿀 수 있게 상단 바 아래에 붙인다. */
+@media (min-width: 961px) {
+  .filters { position: sticky; top: 57px; z-index: 4; background: rgba(15, 23, 42, .92); backdrop-filter: blur(6px); }
+}
 .filter { display: flex; align-items: center; gap: 8px; }
 .filter > span { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 
@@ -92,22 +96,24 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .na { color: var(--muted); font-size: 12.5px; }
 
 /* 차트 */
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.pair > * { min-width: 0; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .chart { position: relative; padding: 12px 14px 8px; }
 .chart-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 6px; }
 .chart h3 { margin: 0; font-size: 13.5px; }
 .legend { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
 .legend li { display: flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+.stack .chart { padding: 16px 18px 12px; }
+.stack .chart h3 { font-size: 15px; }
+.stack .legend { font-size: 13px; }
 .legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .key { width: 14px; height: 2.5px; border-radius: 2px; flex: none; }
 .key.box { width: 9px; height: 9px; }
 .chart svg { display: block; touch-action: pan-y; }
-.grid { stroke: #2d3b50; } .axis { stroke: #64748b; }
+.grid { stroke: #2d3b50; } .year { stroke: #3b4b63; } .axis { stroke: #64748b; }
 .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.chart .panel-name { font-size: 11.5px; }
+.chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .panel-name { font-size: 12.5px; }
 .chart .ylab, .chart .ref-lab { text-anchor: end; }
 .chart .xlab, .chart .empty { text-anchor: middle; }
 .cross line { stroke: var(--muted); }
@@ -130,16 +136,17 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 #raw thead th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
 #raw tbody th { text-align: left; font-weight: 500; }
 
-.footer { max-width: 1180px; margin: 0 auto; padding: 14px 20px 40px; border-top: 1px solid var(--border);
+.footer { max-width: 1720px; margin: 0 auto; padding: 14px 20px 40px; border-top: 1px solid var(--border);
           color: var(--muted); font-size: 12px; line-height: 1.75; }
 .footer p { margin: 0 0 8px; }
 .footer, .note, .tile-sub { word-break: keep-all; }
 .footer b { color: var(--text); }
 
-@media (max-width: 960px) { .tiles { grid-template-columns: 1fr 1fr; } .pair { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .tiles { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) {
   #content { padding: 14px 16px 24px; }
   .tiles { grid-template-columns: 1fr; }
-  .chart { padding: 10px 8px 6px; }
+  .chart, .stack .chart { padding: 10px 8px 6px; }
+  .filters { margin: 0 0 14px; padding: 0; }
   .filter { flex-wrap: wrap; }
 }

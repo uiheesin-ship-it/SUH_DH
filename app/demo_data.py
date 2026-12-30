@@ -418,7 +418,7 @@ def demo_correl(n_per_theme: int = 14) -> dict:
 
 
 # --- 시장 폭 탐색기 --------------------------------------------------------
-def demo_width(tickers: int = 400, days: int = 420) -> dict:
+def demo_width(tickers: int = 400, days: int = 1520) -> dict:
     """합성 종가를 실제 계산 함수에 태운 스냅샷(네트워크 없이 화면 확인용)."""
     import numpy as np
     import pandas as pd
@@ -435,4 +435,4 @@ def demo_width(tickers: int = 400, days: int = 420) -> dict:
     closes = {k: close.iloc[:, :size[k]] for k, _ in width.UNIVERSES}
     idx = pd.DataFrame({sym: 5000 * (k + 1) * np.exp(np.cumsum(market * (.8 + .15 * k)))
                         for k, (sym, _) in enumerate(width.INDICES)}, index=index)
-    return {**width.snapshot(closes, idx), "updated": width.utcnow(), "demo": True}
+    return {**width.merge_history(None, width.snapshot(closes, idx)), "updated": width.utcnow(), "demo": True}

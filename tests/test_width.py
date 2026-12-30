@@ -203,15 +203,45 @@ def test_history_keeps_what_was_counted_then():
 def test_history_is_dropped_when_the_definition_changes():
     closes, idx = market()
     new = width.snapshot(closes, idx)
-    assert width.merge_history({**new, "schema": -1}, new) is new
+    old = {**json.loads(json.dumps(new)), "schema": -1}
+    old["universes"]["all"]["adv"] = [7] * len(old["dates"])
+    assert width.merge_history(old, new)["universes"] == new["universes"]
+    assert width.merge_history(None, new)["universes"] == new["universes"]
 
 
 def test_history_is_capped():
     closes, idx = market()
     new = width.snapshot(closes, idx)
-    days = [str(d.date()) for d in pd.bdate_range(end="2025-01-01", periods=700)]
+    days = [str(d.date()) for d in pd.bdate_range(end="2015-01-01", periods=width.MAX_DAYS + 50)]
     old = {**new, "dates": days, "indices": [], "universes": {}}
-    assert len(width.merge_history(old, new)["dates"]) == width.MAX_DAYS
+    out = width.merge_history(old, new)
+    assert len(out["dates"]) == len(out["indices"][0]["close"]) == width.MAX_DAYS
+    assert out["dates"][-1] == new["dates"][-1]
+
+
+def test_backfill_fills_gaps_but_keeps_counted_days():
+    closes, idx = market()
+    new = width.snapshot(closes, idx)
+    at = len(new["dates"]) - 100
+    old = json.loads(json.dumps(new))                    # 짧게 받아 앞쪽 이평이 비어 있던 예전 값
+    old["dates"] = old["dates"][at:]
+    for u in old["universes"].values():
+        for f in width.FIELDS:
+            u[f] = [None if i < 30 and f == "a50" else 7 for i in range(100)]
+    out = width.merge_history(old, new)["universes"]["all"]
+    fresh = new["universes"]["all"]
+    assert out["a50"][at] == fresh["a50"][at]            # 비어 있던 날은 새 값으로
+    assert out["a50"][at + 40] == 7                      # 이미 센 날은 그대로
+    assert out["adv"][at] == 7 and out["adv"][at - 1] == fresh["adv"][at - 1]
+
+
+def test_long_history_is_fetched_only_until_it_is_filled():
+    def saved(n, schema=width.SCHEMA):
+        return {"schema": schema, "dates": ["d"] * n}
+    assert width.needs_backfill(None)
+    assert width.needs_backfill(saved(504))
+    assert width.needs_backfill(saved(width.MAX_DAYS, schema=-1))
+    assert not width.needs_backfill(saved(width.MAX_DAYS))
 
 
 # ------------------------------------------- 수집기: 불량 수신은 저장하지 않는다
@@ -226,11 +256,12 @@ def collector(monkeypatch, tmp_path):
     prices = pd.DataFrame(walk, index=days, columns=[f"T{i}" for i in range(4000)])
     prices = prices.assign(**{a: 100.0 for a in ANCHORS})
     idx = pd.DataFrame({s: np.linspace(100, 120, n) for s, _ in width.INDICES}, index=days)
-    env = {"lists": lists, "prices": prices, "calls": []}
+    env = {"lists": lists, "prices": prices, "calls": [], "periods": []}
 
     def download(symbols, period, auto_adjust=True):
         assert auto_adjust is False
         env["calls"].append(len(symbols))
+        env["periods"].append(period)
         src = idx if symbols[0].startswith("^") else env["prices"]
         return src[[s for s in symbols if s in src.columns]], None
 
@@ -243,13 +274,24 @@ def collector(monkeypatch, tmp_path):
     return env
 
 
-def test_collector_writes_then_skips_when_fresh(collector):
+def test_collector_writes_then_skips_when_fresh(collector, monkeypatch):
+    monkeypatch.setattr(width, "MAX_DAYS", 30)            # 과거가 다 채워진 상태
     width_us.main()
     data = json.loads(collector["out"].read_text(encoding="utf-8"))
     assert data["asof"] == "2026-12-24" and data["universes"]["spx"]["size"] == 500
     collector["calls"].clear()
     width_us.main()
     assert collector["calls"] == [len(width.INDICES)]     # 지수만 확인하고 끝난다
+    assert collector["periods"] == [width_us.BACKFILL_PERIOD] * 2 + [width_us.PERIOD]
+
+
+def test_collector_backfills_even_when_the_last_day_is_fresh(collector):
+    width_us.main()                                       # 30일뿐이라 5년에 못 미친다
+    collector["calls"].clear()
+    collector["periods"].clear()
+    width_us.main()
+    assert len(collector["calls"]) == 2
+    assert set(collector["periods"]) == {width_us.BACKFILL_PERIOD}
 
 
 def test_collector_refuses_a_partial_download(collector):
