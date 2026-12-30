@@ -13,7 +13,7 @@ const WINDOWS = [[20, C.blue], [50, C.orange], [120, C.aqua]];
 // 이평선 위 종목 수 · A/D · 신고가는 한 줄에 하나씩 크게 그린다(칸 높이, px).
 const BIG = matchMedia("(max-width: 560px)").matches ? { index: 100, main: 240 } : { index: 150, main: 360 };
 let DATA = null;
-const VIEW = { "ma-kind": "sma", range: "504", unit: "count", nasdaq: "ndq" };
+const VIEW = { "ma-kind": "sma", range: "504", unit: "count", "ma-line": "all", nasdaq: "ndq" };
 
 const int = (v) => (has(v) ? Math.round(v).toLocaleString("en-US") : "—");
 const signed = (v) => (has(v) ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${int(Math.abs(v))}` : "—");
@@ -163,6 +163,7 @@ function renderAdvancers(s) {
 function renderAbove(host, key, symbol, s) {
   const u = DATA.universes[key], asPct = VIEW.unit === "pct";
   const idx = indexPanel(symbol, s);
+  const shown = WINDOWS.filter(([w]) => VIEW["ma-line"] === "all" || VIEW["ma-line"] === String(w));
   const rate = Object.fromEntries(WINDOWS.map(([w]) => [w, s.cut(u[`a${w}`].map((a, i) => share(a, u[`n${w}`][i])))]));
   const count = Object.fromEntries(WINDOWS.map(([w]) => [w, s.cut(u[`a${w}`])]));
   drawChart(host, {
@@ -171,9 +172,9 @@ function renderAbove(host, key, symbol, s) {
       name: asPct ? "이평선 위 비율" : "이평선 위 종목 수", height: BIG.main, zero: true, max: asPct ? 100 : null,
       format: asPct ? (v) => `${v}%` : int,
       ref: asPct ? { value: 50, label: "절반 50%" } : null,
-      series: WINDOWS.map(([w, color]) => ({ kind: "line", color, values: (asPct ? rate : count)[w] })) }],
+      series: shown.map(([w, color]) => ({ kind: "line", color, values: (asPct ? rate : count)[w] })) }],
     tip: (i) => [
-      ...WINDOWS.map(([w, color]) => ({ name: `${w}일선 위`, color,
+      ...shown.map(([w, color]) => ({ name: `${w}일선 위`, color,
         text: has(count[w][i]) ? `${int(count[w][i])} (${pct(rate[w][i])})` : "—" })),
       { name: idx.label, color: C.index, text: level(idx.values[i]) }],
   });
@@ -243,7 +244,7 @@ function renderRaw() {
 }
 
 // ---------------------------------------------------------------- 조작
-const REDRAW = { "ma-kind": [renderIndices], range: [renderCharts], unit: [renderCharts],
+const REDRAW = { "ma-kind": [renderIndices], range: [renderCharts], unit: [renderCharts], "ma-line": [renderCharts],
                  nasdaq: [renderTiles, renderCharts, renderRaw] };
 
 function paintSegs() {

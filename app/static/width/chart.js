@@ -115,7 +115,7 @@ function drawChart(host, cfg) {
     }
     const top = y0;
     const y = (v) => top + p.height - ((v - dom[0]) / (dom[1] - dom[0])) * p.height;
-    for (const t of niceTicks(dom[0], dom[1], Math.max(3, Math.round(p.height / 60)))) {
+    for (const t of niceTicks(dom[0], dom[1], p.height > 300 ? 6 : 4)) {
       root.append(svg("line", { x1: PAD.left, x2: PAD.left + plotW, y1: y(t), y2: y(t),
         class: t === 0 && dom[0] < 0 ? "axis" : "grid" }));
       root.append(svg("text", { x: PAD.left - 7, y: y(t) + 4, class: "ylab" }, p.format(t)));
@@ -127,7 +127,8 @@ function drawChart(host, cfg) {
     }
     for (const s of p.series) {
       if (s.kind === "bar") {
-        const w = Math.max(1, Math.min(24, step - (step > 6 ? 2 : step > 3 ? 1 : 0.3)));
+        // 하루가 3px 도 안 되면 틈을 두지 않는다. 틈이 픽셀에 걸려 줄무늬로 보인다.
+        const w = step > 3 ? Math.min(24, step - (step > 6 ? 2 : 1)) : step + 0.4;
         let d = "";
         s.values.forEach((v, i) => {
           if (has(v) && v !== 0) d += `M${(x(i) - w / 2).toFixed(1)} ${y(0).toFixed(1)}V${y(v).toFixed(1)}h${w.toFixed(1)}V${y(0).toFixed(1)}Z`;
@@ -139,7 +140,8 @@ function drawChart(host, cfg) {
           if (!has(v)) { pen = false; return; }
           d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true;
         });
-        root.append(svg("path", { d, class: "line", stroke: s.color }));
+        root.append(svg("path", { d, class: "line", stroke: s.color,
+          "stroke-width": step < 1.5 ? 1.5 : 2 }));
       }
     }
     drawn.push(y);
@@ -187,10 +189,12 @@ function drawChart(host, cfg) {
       tip.append(line);
     }
     tip.hidden = false;
-    const left = root.offsetLeft + x(at);
+    // SVG 에는 offsetLeft/offsetTop 이 없어 화면 좌표의 차이로 구한다(테두리 1px 제외).
+    const box = root.getBoundingClientRect(), outer = host.getBoundingClientRect();
+    const left = box.left - outer.left - host.clientLeft + x(at);
     const flip = left + tip.offsetWidth + 18 > host.clientWidth;
     tip.style.left = `${Math.max(4, flip ? left - tip.offsetWidth - 12 : left + 12)}px`;
-    tip.style.top = `${root.offsetTop + PAD.top + 14}px`;
+    tip.style.top = `${box.top - outer.top - host.clientTop + PAD.top + 14}px`;
   }
   function hide() { cross.setAttribute("visibility", "hidden"); tip.hidden = true; }
 

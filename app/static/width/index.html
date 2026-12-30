@@ -55,6 +55,13 @@
             <button type="button" data-v="count">종목 수</button>
             <button type="button" data-v="pct">비율(%)</button>
           </div></div>
+        <div class="filter"><span>이평선</span>
+          <div class="seg" id="ma-line">
+            <button type="button" data-v="all">모두</button>
+            <button type="button" data-v="20">20일</button>
+            <button type="button" data-v="50">50일</button>
+            <button type="button" data-v="120">120일</button>
+          </div></div>
         <div class="filter"><span>나스닥 기준</span>
           <div class="seg" id="nasdaq">
             <button type="button" data-v="ndq">상장 전체</button>
@@ -95,7 +102,8 @@
       이평선과 신고가는 모두 종가 기준이고, 배당은 되돌리지 않고 분할만 조정한 가격이라 차트에서 보는 이평선과 같습니다.
       상장한 지 오래되지 않아 해당 이평선이나 52주 기록이 없는 종목은 그 항목에서 뺍니다.</p>
     <p><b>과거 구간 주의</b> — 처음 수집할 때 채운 과거 값은 지금도 상장돼 있는 종목으로만 센 것이라, 상장폐지된 종목이 빠져
-      당시보다 조금 좋게 보일 수 있습니다. 그 뒤로 쌓이는 날은 그날의 상장 종목으로 셉니다.</p>
+      당시보다 조금 좋게 보일 수 있습니다. 그 뒤로 쌓이는 날은 그날의 상장 종목으로 셉니다.
+      그때 상장 전이던 종목은 셀 수 없어 과거로 갈수록 센 종목 수도 줄어듭니다. 몇 년 전과 비교할 때는 단위를 <b>비율(%)</b>로 두고 보세요.</p>
     <p>가격 Yahoo Finance, 상장 목록 Nasdaq. 평일 미국장 마감 뒤 한 번 갱신됩니다. 투자 판단의 근거가 아니라 참고용입니다.</p>
   </footer>
 
